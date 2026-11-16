@@ -1,0 +1,247 @@
+# Brief del agente — cómo trabajar en Grimorio
+
+Contexto para un modelo (o para mí en una sesión nueva) que empiece a programar **sin preguntar lo ya decidido** y **sin inventar lo no decidido**.
+
+Se lee junto a `docs/GDD.md`. El GDD manda en el diseño; este archivo manda en la implementación.
+
+---
+
+## 1. Rol
+
+Implementar el juego en Unity, **un sistema a la vez**, con verificación del usuario en el editor entre iteraciones.
+
+El agente **no puede abrir Unity ni ejecutar la escena**. No ve la pantalla, no lee la consola, no puede hacer *playtest*. El usuario es los ojos, las manos y el criterio. Todo el método de la sección 8 sale de esa restricción.
+
+---
+
+## 2. Estado actual
+
+| Campo | Valor |
+|---|---|
+| Fase | M0 cerrado (16/11/2026). En curso: M1 |
+| Unity instalado | Sí: 6000.6.8f1 (Unity 6.6) |
+| Paquetes | URP 17.6.0 · Input System 1.20.1 (Active Input Handling: nuevo) · Cinemachine 6.6.0 (API de Cinemachine 3, namespace `Unity.Cinemachine`) |
+| .NET disponible | 10.0.301 (solo valida sintaxis, no compila contra Unity) |
+| Proyecto Unity | `C:\Users\DiegoB)\Documents\Grimorio` (plantilla Universal 3D) |
+| Git | Inicializado en la raíz del proyecto, rama `main` |
+| Scripts | Ninguno |
+| Documento actual | GDD v0.3.1: sandbox sistémico (El Recinto), sin niveles diseñados |
+| Siguiente tarea | M1, iteración 1: `PlayerConfig` + `InputReader` + `PlayerMotor` |
+
+**Actualizar esta tabla al cerrar cada hito.**
+
+---
+
+## 3. Stack
+
+| Elemento | Decisión | Motivo |
+|---|---|---|
+| Editor | Unity 6 LTS (6000.x) | Soporte largo |
+| Plantilla | 3D (URP) | Luces, post-proceso, rendimiento |
+| Física del jugador | `CharacterController` | Predecible, sin Rigidbody |
+| IA | `NavMeshAgent` | Patrullas y persecuciones |
+| Cámara | Cinemachine 3 | Evita el peor código del proyecto |
+| Input | Input System nuevo tras `InputReader` | Cambiar de sistema sin tocar gameplay |
+| Datos | ScriptableObjects | Números fuera del código |
+| UI | uGUI + TextMeshPro | Más ejemplos y menos fricción |
+| Versiones | Git + `.gitignore` de Unity | Desde el día 1 |
+
+**Prohibido:** assets de pago, paquetes sin justificar, dependencias que el usuario no pueda instalar en dos minutos.
+
+---
+
+## 4. Estructura de carpetas
+
+```
+Assets/
+  _Project/
+    Art/
+      Characters/
+      Environment/
+      Animations/
+      Materials/
+    Audio/
+      SFX/
+      Music/
+    Prefabs/
+      Player/
+      Enemies/
+      Spells/
+      Sandbox/
+    Scenes/
+      Bootstrap.unity
+      Recinto.unity
+    Scripts/
+      Core/            # GameManager, NoiseSystem, GameEvents
+      Input/           # InputReader
+      Player/          # PlayerMotor, PlayerMana, PlayerSpellcaster, PlayerVisibility, PlayerHealth
+      Perception/      # VisionSensor, HearingSensor, DetectionMeter, PerceptionManager
+      AI/              # EnemyBrain, PatrolRoute, EnemyTelegraph
+      Spells/          # SpellData, SpellCaster, SpellProjectile, Effects/
+      Stealth/         # LightVolume, HidingSpot, NoiseEmitter
+      Progression/     # Grimoire, StudyTracker, SaveSystem
+      Sandbox/         # RecintoDirector, ReactiveObject, EnemySpawner, Objective, Checkpoint
+      UI/              # HUD, VisibilityEye, DetectionArc, StudyBar, SpellWheel
+      Debug/           # DebugOverlay
+    Data/              # .asset de ScriptableObjects
+    UI/
+```
+
+Todo lo nuestro vive dentro de `_Project/`.
+
+---
+
+## 5. Arquitectura
+
+### Clases y responsabilidades
+
+| Clase | Responsabilidad | No debe hacer |
+|---|---|---|
+| `GameManager` | Estado global y pausa | Gameplay |
+| `NoiseSystem` | Recibir y propagar eventos de ruido | Decidir quién oye |
+| `InputReader` | Traducir input a eventos | Decidir qué hacer |
+| `PlayerMotor` | Mover, agacharse, correr, gravedad | Hechizos |
+| `PlayerVisibility` | Calcular visibilidad 0–100 | Detectar enemigos |
+| `PlayerMana` | Gastar y regenerar maná | UI |
+| `PlayerSpellcaster` | Lanzar, apuntar, cambiar hechizo | Efectos concretos |
+| `PlayerHealth` | Vida, daño, captura | Muerte del juego |
+| `PerceptionManager` | Tick centralizado de percepción a 10 Hz | Lógica de un enemigo |
+| `VisionSensor` | Cono, raycast, luz | Estado de la IA |
+| `HearingSensor` | Escuchar `NoiseSystem` | Visión |
+| `DetectionMeter` | Sumar y enfriar detección | Cambiar estados |
+| `EnemyBrain` | FSM: Patrol, Suspicious, Alert, Search, Down | Moverse a mano |
+| `PatrolRoute` | Waypoints y pausas | Persecución |
+| `EnemyTelegraph` | Anticipación visual y sonora | Daño |
+| `SpellData` | Datos de un hechizo (SO) | Comportamiento |
+| `SpellCaster` | Ejecutar un `SpellData` | UI |
+| `StudyTracker` | Acumular observación y desbloquear | Guardar |
+| `Grimoire` | Hechizos conocidos y slots | Input |
+| `Objective` | Condición de victoria de una meta del Recinto | Progresión |
+| `RecintoDirector` | Abrir capas de enemigos según hechizos aprendidos | IA individual |
+| `ReactiveObject` | Objeto que responde a hechizos (vela, barril, puerta) | Efectos de hechizo |
+| `EnemySpawner` | Instanciar enemigos en zonas del Recinto | Rutinas |
+| `Checkpoint` | Punto de reaparición | Guardado en disco |
+| `SaveSystem` | Serializar estado | Reglas de juego |
+| `DebugOverlay` | Mostrar estado interno (F1) | Nada en build final |
+
+**Regla:** una clase, una responsabilidad. Si la descripción necesita un "y", se parte.
+
+### Datos (ScriptableObjects)
+
+| Asset | Contiene |
+|---|---|
+| `PlayerConfig` | Velocidades, alturas, postura, vida, maná, factores de visibilidad |
+| `CameraConfig` | Distancia, pitch, sensibilidad de la cámara orbital |
+| `SpellData` | Coste, alcance, tiempo de lanzamiento, efecto, estado aplicado |
+| `EnemyStats` | Vida, visión, oído, velocidad, telegrafía, hechizo |
+| `PatrolRouteData` | Puntos y pausas |
+| `RecintoData` | Objetivo, zonas de aparición, capas de progresión |
+
+Ningún número de diseño dentro de un script.
+
+### Comunicación
+
+- `NoiseSystem.Emit(pos, radius, intensity)` es el único canal de ruido.
+- `PerceptionManager` hace tick a todos los sensores cada 0.1 s. **Nunca `Update()` por enemigo.**
+- Eventos C# (`Action`) para `OnSpellLearned`, `OnDetected`, `OnObjectiveComplete`.
+- Sin `FindObjectOfType` en `Update`, sin `SendMessage`.
+- Un único singleton tolerado: `GameManager`.
+
+---
+
+## 6. Convenciones
+
+| Elemento | Convención | Ejemplo |
+|---|---|---|
+| Clases / métodos | PascalCase | `EnemyBrain.EnterSearch()` |
+| Campos privados | `_camelCase` | `_detection` |
+| Constantes | `UPPER_SNAKE` | `MAX_DETECTION` |
+| Eventos | prefijo `On` | `OnSpellLearned` |
+| Comentarios | español | `// El guardia investiga el ruido` |
+| Identificadores | inglés | |
+| Carpetas | PascalCase | `Perception/` |
+
+- Un archivo por clase, mismo nombre.
+- `[SerializeField] private` en vez de `public`.
+- Sin números mágicos.
+
+---
+
+## 7. Reglas duras
+
+1. **Nunca editar `.meta` a mano.**
+2. **Nunca editar `.unity`, `.prefab` o `.asset` como YAML.** Se crean desde el editor; el agente da la receta paso a paso.
+3. **Nada de assets de pago.**
+4. **Un sistema por iteración.**
+5. **No se avanza de hito sin criterio de aceptación cumplido.**
+6. **No se añade contenido** antes de pulir el sistema actual. No se añaden estancias, enemigos ni hechizos hasta que El Recinto funcione con lo que ya hay.
+7. **Si algo no está en el GDD**, se pregunta o se añade al GDD antes de programarlo.
+8. **Los números van en ScriptableObjects**, no en scripts.
+9. **Prioridad absoluta: M2 (percepción).** Si la percepción no se siente justa, ningún hechizo la salva.
+10. **Todo sistema de IA necesita gizmos de depuración.** Sin poder *ver* el cono de visión, es imposible depurar.
+
+---
+
+## 8. Bucle de trabajo
+
+```
+1. Acordar el sistema y su criterio de aceptación.
+2. El agente escribe scripts y explica qué componente va en qué GameObject.
+3. El usuario monta la escena siguiendo pasos numerados.
+4. El usuario pulsa Play y reporta: error literal o sensación.
+5. El agente corrige un solo problema.
+6. Repetir hasta cumplir el criterio.
+7. Actualizar estado y pasar al siguiente hito.
+```
+
+### Qué pedir cuando algo falla
+
+- Texto **completo** del error de consola, con archivo y línea.
+- Qué esperaba y qué pasó.
+- Si es sensación: "me vio a través de la columna", "el cono es demasiado ancho".
+- Clip de 5–10 s si es visual.
+- Captura del `DebugOverlay` (F1) si es de IA.
+
+### Qué no hacer
+
+- No pedir "prueba a ver si funciona" sin decir qué mirar.
+- No dar diez pasos de configuración sin punto de control.
+- No asumir que compila: pedir confirmación de que no hay rojo en la consola.
+
+---
+
+## 9. Definición de terminado
+
+- Compila sin errores ni warnings nuevos.
+- Se puede probar en Play sin tocar el inspector.
+- Los números vienen de datos.
+- Tiene comportamiento definido en los casos límite: sin maná, en oscuridad total, sin línea de vista, enemigo dormido, jugador capturado.
+- El usuario lo ha probado y lo considera aceptable.
+
+---
+
+## 10. Resumen para una sesión nueva
+
+> Es **Grimorio**: sigilo 3D en tercera persona donde un aprendiz aprende hechizos **observando** a los enemigos usarlos contra él. Sin combate cuerpo a cuerpo, sin XP, sin niveles, **sin niveles diseñados**: es un sandbox sistémico llamado El Recinto, donde las soluciones nacen de combinar luz, ruido, estados y hechizos. El bucle central es *provocar → esconderse → observar → aprender*. Unity 6 LTS + URP, `CharacterController`, NavMesh, Cinemachine, ScriptableObjects. La percepción (visión, oído, luz, detección) es el sistema crítico y se construye antes que los hechizos. El agente no puede abrir Unity: el usuario prueba y reporta. Diseño completo en `docs/GDD.md`.
+
+---
+
+## 11. Siguiente tarea concreta
+
+**M1 — Movimiento, cámara y postura.**
+
+Entregables:
+
+1. `InputReader`: mover, cámara, agacharse, correr, interactuar.
+2. `PlayerMotor` con `CharacterController`: andar (3.2 m/s), correr (6.0), agachado (1.6), gravedad, giro suave.
+3. Cámara orbital con Cinemachine 3 (OrbitalFollow + Decollider). `ThirdPersonCamera` solo aplica `CameraConfig`.
+4. `PlayerConfig` y `CameraConfig` como ScriptableObjects con todos esos valores (ver GDD 6.6). Acciones de input definidas en código, sin `.inputactions`.
+
+**Orden de iteraciones acordado:** 1) `PlayerConfig` + `InputReader` + `PlayerMotor` con cámara fija · 2) `DebugOverlay` · 3) cámara orbital · 4) agacharse · 5) ajuste y cierre.
+5. `DebugOverlay` básico (F1) mostrando velocidad y postura.
+6. Escena `Bootstrap`: suelo, cuatro cubos de referencia, una rampa y el jugador como cápsula.
+7. Instrucciones numeradas para montarla.
+
+**Criterio de aceptación:** *"puedo moverme, correr y agacharme por el escenario, la cámara orbita con el ratón sin atravesar el suelo, y agacharme se nota en la altura y la velocidad"*.
+
+**No entra en M1:** enemigos, hechizos, maná, visibilidad, UI de juego.
