@@ -83,6 +83,7 @@ Assets/
       Sandbox/         # RecintoDirector, ReactiveObject, EnemySpawner, Objective, Checkpoint
       UI/              # HUD, VisibilityEye, DetectionArc, StudyBar, SpellWheel
       Debug/           # DebugOverlay
+    Editor/            # Scripts de editor: BootstrapSceneBuilder (menú Grimorio)
     Data/              # .asset de ScriptableObjects
     UI/
 ```
@@ -170,7 +171,7 @@ Ningún número de diseño dentro de un script.
 ## 7. Reglas duras
 
 1. **Nunca editar `.meta` a mano.**
-2. **Nunca editar `.unity`, `.prefab` o `.asset` como YAML.** Se crean desde el editor; el agente da la receta paso a paso.
+2. **Nunca editar `.unity`, `.prefab` o `.asset` como YAML.** Se crean desde el editor: preferentemente con un script de editor (menú `Grimorio/…`) que usa la API de Unity, y si no, con una receta paso a paso. *(Decidido 16/11/2026: la escena de pruebas `Bootstrap` se monta con `BootstrapSceneBuilder`, que se amplía en cada iteración.)*
 3. **Nada de assets de pago.**
 4. **Un sistema por iteración.**
 5. **No se avanza de hito sin criterio de aceptación cumplido.**
@@ -187,7 +188,7 @@ Ningún número de diseño dentro de un script.
 ```
 1. Acordar el sistema y su criterio de aceptación.
 2. El agente escribe scripts y explica qué componente va en qué GameObject.
-3. El usuario monta la escena siguiendo pasos numerados.
+3. El usuario monta la escena: pulsa el menú del script de editor (o sigue pasos numerados si no hay script).
 4. El usuario pulsa Play y reporta: error literal o sensación.
 5. El agente corrige un solo problema.
 6. Repetir hasta cumplir el criterio.
