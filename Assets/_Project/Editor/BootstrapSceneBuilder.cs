@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace Grimorio.EditorTools
         private const string DATA_FOLDER = "Assets/_Project/Data";
         private const string SCENES_FOLDER = "Assets/_Project/Scenes";
         private const string CONFIG_PATH = DATA_FOLDER + "/PlayerConfig.asset";
+        private const string CAMERA_CONFIG_PATH = DATA_FOLDER + "/CameraConfig.asset";
         private const string SCENE_PATH = SCENES_FOLDER + "/Bootstrap.unity";
 
         // Geometría de la escena de pruebas (es escenario, no números de diseño del juego)
@@ -30,9 +32,6 @@ namespace Grimorio.EditorTools
         private static readonly Vector3 NOSE_POSITION = new Vector3(0f, 0.3f, 0.6f);
         private static readonly Vector3 NOSE_SCALE = new Vector3(0.3f, 0.15f, 0.3f);
 
-        // Cámara fija hasta la iteración 3
-        private static readonly Vector3 CAMERA_POSITION = new Vector3(0f, 8f, -12f);
-        private static readonly Vector3 CAMERA_ROTATION = new Vector3(30f, 0f, 0f);
 
         [MenuItem("Grimorio/Montar escena Bootstrap")]
         public static void Build()
@@ -55,34 +54,35 @@ namespace Grimorio.EditorTools
             EnsureFolder("Assets/_Project", "Data");
             EnsureFolder("Assets/_Project", "Scenes");
 
-            // El config se carga DESPUÉS de crear la escena: NewScene descarga los assets sin usar
+            // Los configs se cargan DESPUÉS de crear la escena: NewScene descarga los assets sin usar
             // y una referencia obtenida antes quedaría nula.
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-            PlayerConfig config = GetOrCreateConfig();
+            PlayerConfig config = GetOrCreateAsset<PlayerConfig>(CONFIG_PATH);
+            CameraConfig cameraConfig = GetOrCreateAsset<CameraConfig>(CAMERA_CONFIG_PATH);
 
             CreateEnvironment();
             PlayerMotor motor = CreatePlayer(config);
-            SetupCamera();
+            SetupCamera(motor, cameraConfig);
             CreateDebugOverlay(motor);
 
             EditorSceneManager.SaveScene(scene, SCENE_PATH);
-            Debug.Log($"Grimorio: escena guardada en {SCENE_PATH}. Config: {CONFIG_PATH}.");
+            Debug.Log($"Grimorio: escena guardada en {SCENE_PATH}.");
         }
 
-        private static PlayerConfig GetOrCreateConfig()
+        // Carga el asset si existe; si no, lo crea con los valores por defecto del script (los del GDD)
+        private static T GetOrCreateAsset<T>(string path) where T : ScriptableObject
         {
-            PlayerConfig config = AssetDatabase.LoadAssetAtPath<PlayerConfig>(CONFIG_PATH);
-            if (config != null)
+            T asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null)
             {
-                return config;
+                return asset;
             }
 
-            // Se crea con los valores por defecto del script (los del GDD 6.6)
-            config = ScriptableObject.CreateInstance<PlayerConfig>();
-            AssetDatabase.CreateAsset(config, CONFIG_PATH);
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
             AssetDatabase.SaveAssets();
-            Debug.Log($"Grimorio: creado {CONFIG_PATH}.");
-            return config;
+            Debug.Log($"Grimorio: creado {path}.");
+            return asset;
         }
 
         private static void CreateEnvironment()
@@ -154,7 +154,7 @@ namespace Grimorio.EditorTools
             return motor;
         }
 
-        private static void SetupCamera()
+        private static void SetupCamera(PlayerMotor motor, CameraConfig cameraConfig)
         {
             Camera camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
@@ -163,8 +163,28 @@ namespace Grimorio.EditorTools
                 return;
             }
 
-            camera.transform.position = CAMERA_POSITION;
-            camera.transform.eulerAngles = CAMERA_ROTATION;
+            // La cámara real la mueve Cinemachine a través del Brain
+            if (camera.GetComponent<CinemachineBrain>() == null)
+            {
+                camera.gameObject.AddComponent<CinemachineBrain>();
+            }
+
+            // Punto de mira: hijo del jugador. ThirdPersonCamera fija su altura desde CameraConfig.
+            GameObject cameraTarget = new GameObject("CameraTarget");
+            cameraTarget.transform.SetParent(motor.transform, false);
+            cameraTarget.transform.localPosition = new Vector3(0f, cameraConfig.TargetHeight, 0f);
+
+            GameObject playerCamera = new GameObject("PlayerCamera");
+            CinemachineCamera cinemachineCamera = playerCamera.AddComponent<CinemachineCamera>();
+            cinemachineCamera.Target.TrackingTarget = cameraTarget.transform;
+            playerCamera.AddComponent<CinemachineOrbitalFollow>();
+            playerCamera.AddComponent<CinemachineRotationComposer>();
+            playerCamera.AddComponent<CinemachineDecollider>();
+
+            ThirdPersonCamera thirdPerson = playerCamera.AddComponent<ThirdPersonCamera>();
+            SetReference(thirdPerson, "_config", cameraConfig);
+            SetReference(thirdPerson, "_input", motor.GetComponent<InputReader>());
+            SetReference(thirdPerson, "_target", cameraTarget.transform);
         }
 
         private static void CreateDebugOverlay(PlayerMotor motor)

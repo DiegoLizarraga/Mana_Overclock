@@ -268,10 +268,13 @@ Valores iniciales. Viven en `PlayerConfig` y `CameraConfig` (ScriptableObjects);
 | Distancia | 4 m |
 | Pitch mínimo | −30° |
 | Pitch máximo | 70° |
-| Sensibilidad | A ajustar por el usuario |
-| Colisión | No atraviesa suelo ni geometría (Decollider) |
+| Pitch inicial | 20° |
+| Sensibilidad | 0.1 °/píxel horizontal y vertical, como punto de partida a ajustar por el usuario |
+| Invertir eje Y | No |
+| Altura del punto de mira | 1.5 m sobre los pies del jugador |
+| Colisión | No atraviesa suelo ni geometría (Decollider), radio 0.2 m |
 
-El movimiento es relativo a la cámara: `W` avanza hacia donde mira la cámara.
+El movimiento es relativo a la cámara: `W` avanza hacia donde mira la cámara. El ratón queda bloqueado y oculto durante el juego; en el editor, `Esc` lo libera.
 
 ---
 

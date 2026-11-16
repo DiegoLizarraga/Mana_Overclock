@@ -1,0 +1,110 @@
+using Unity.Cinemachine;
+using UnityEngine;
+
+namespace Grimorio
+{
+    // Cámara orbital en tercera persona sobre Cinemachine 3.
+    // No calcula la órbita: aplica CameraConfig a OrbitalFollow y Decollider,
+    // y mueve los ejes de la órbita con el ratón que lee InputReader.
+    [RequireComponent(typeof(CinemachineOrbitalFollow))]
+    [RequireComponent(typeof(CinemachineDecollider))]
+    public class ThirdPersonCamera : MonoBehaviour
+    {
+        [SerializeField] private CameraConfig _config;
+        [SerializeField] private InputReader _input;
+        [Tooltip("Punto al que sigue y mira la cámara (hijo del jugador). Su altura la fija CameraConfig")]
+        [SerializeField] private Transform _target;
+
+        private CinemachineOrbitalFollow _orbital;
+        private CinemachineDecollider _decollider;
+
+        private void Awake()
+        {
+            _orbital = GetComponent<CinemachineOrbitalFollow>();
+            _decollider = GetComponent<CinemachineDecollider>();
+
+            if (_config == null || _input == null || _target == null)
+            {
+                Debug.LogError($"{nameof(ThirdPersonCamera)}: falta asignar CameraConfig, InputReader o Target en el inspector.", this);
+                enabled = false;
+                return;
+            }
+
+            ApplyConfig();
+
+            // Empieza detrás del objetivo, con el ángulo vertical inicial
+            InputAxis horizontal = _orbital.HorizontalAxis;
+            horizontal.Value = _target.eulerAngles.y;
+            _orbital.HorizontalAxis = horizontal;
+
+            InputAxis vertical = _orbital.VerticalAxis;
+            vertical.Value = vertical.ClampValue(_config.InitialPitch);
+            _orbital.VerticalAxis = vertical;
+        }
+
+        private void OnEnable()
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        private void OnDisable()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
+        private void Update()
+        {
+            // Se reaplica cada frame para poder ajustar CameraConfig en Play y notarlo al momento
+            ApplyConfig();
+            Orbit(_input.Look);
+        }
+
+        private void Orbit(Vector2 mouseDelta)
+        {
+            float pitchSign = _config.InvertY ? 1f : -1f;
+
+            InputAxis horizontal = _orbital.HorizontalAxis;
+            horizontal.Value = horizontal.ClampValue(
+                horizontal.Value + mouseDelta.x * _config.HorizontalSensitivity);
+            _orbital.HorizontalAxis = horizontal;
+
+            InputAxis vertical = _orbital.VerticalAxis;
+            vertical.Value = vertical.ClampValue(
+                vertical.Value + mouseDelta.y * _config.VerticalSensitivity * pitchSign);
+            _orbital.VerticalAxis = vertical;
+        }
+
+        private void ApplyConfig()
+        {
+            _target.localPosition = new Vector3(0f, _config.TargetHeight, 0f);
+
+            _orbital.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
+            _orbital.Radius = _config.Distance;
+
+            InputAxis vertical = _orbital.VerticalAxis;
+            vertical.Range = new Vector2(_config.MinPitch, _config.MaxPitch);
+            vertical.Wrap = false;
+            vertical.Recentering.Enabled = false;
+            vertical.Value = vertical.ClampValue(vertical.Value);
+            _orbital.VerticalAxis = vertical;
+
+            InputAxis horizontal = _orbital.HorizontalAxis;
+            horizontal.Recentering.Enabled = false;
+            _orbital.HorizontalAxis = horizontal;
+
+            _decollider.CameraRadius = _config.CollisionRadius;
+
+            CinemachineDecollider.DecollisionSettings decollision = _decollider.Decollision;
+            decollision.Enabled = true;
+            decollision.ObstacleLayers = _config.CollisionLayers;
+            _decollider.Decollision = decollision;
+
+            CinemachineDecollider.TerrainSettings terrain = _decollider.TerrainResolution;
+            terrain.Enabled = true;
+            terrain.TerrainLayers = _config.CollisionLayers;
+            _decollider.TerrainResolution = terrain;
+        }
+    }
+}
