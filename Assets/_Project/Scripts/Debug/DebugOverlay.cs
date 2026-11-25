@@ -13,7 +13,7 @@ namespace Grimorio
         private const int FONT_SIZE = 18;
         private const float MARGIN = 10f;
         private const float PANEL_WIDTH = 280f;
-        private const float PANEL_HEIGHT = 120f;
+        private const float PANEL_HEIGHT = 150f;
 
         // Por debajo de esta velocidad (m/s) se muestra "quieto"
         private const float MOVING_THRESHOLD = 0.05f;
@@ -72,6 +72,7 @@ namespace Grimorio
             GUILayout.Label("DEBUG (F1)", _labelStyle);
             GUILayout.Label($"Velocidad: {_motor.HorizontalSpeed:0.00} m/s", _labelStyle);
             GUILayout.Label($"Movimiento: {GetMovementLabel()}", _labelStyle);
+            GUILayout.Label($"Postura: {(_motor.IsCrouching ? "agachado" : "de pie")}", _labelStyle);
             GUILayout.Label($"En el suelo: {(_motor.IsGrounded ? "sí" : "no")}", _labelStyle);
             GUILayout.EndArea();
         }

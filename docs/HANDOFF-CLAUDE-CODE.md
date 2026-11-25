@@ -3,7 +3,7 @@
 Documento autocontenido para que otra herramienta (Claude Code, un modelo nuevo, o yo en otra sesión) entienda el proyecto **sin leer toda la conversación previa**.
 
 **Fecha:** 25 de noviembre de 2026
-**Estado del proyecto:** M0 cerrado. M1 casi cerrado: falta verificar la iteración 4 (agacharse). Siguiente hito: M2 (percepción). Estado detallado en `docs/AGENT-BRIEF.md` §2.
+**Estado del proyecto:** M0 y M1 cerrados. Siguiente hito: M2 (percepción). Estado detallado en `docs/AGENT-BRIEF.md` §2.
 **Documentos fuente:** `docs/GDD.md` (diseño completo, **v0.4 aprobada**) y `docs/AGENT-BRIEF.md` (implementación). **Los números de diseño están en el GDD**; este documento no los repite para que no se desincronicen.
 
 ---
@@ -90,7 +90,7 @@ haces ruido a propósito
 | # | Hito | Criterio | Estado |
 |---|---|---|---|
 | M0 | Documento y repo | GDD aprobado, Git inicializado | ✅ |
-| M1 | Movimiento y cámara | Cápsula que anda, corre, se agacha, con cámara orbital. Sin enemigos. Se siente bien | Falta verificar agacharse |
+| M1 | Movimiento y cámara | Cápsula que anda, corre, se agacha, con cámara orbital. Sin enemigos. Se siente bien | ✅ (25/11/2026) |
 | M2 | **Percepción** | Un autómata patrulla, te ve, sospecha, te persigue y te pierde. Sin hechizos. *Decide el proyecto* | |
 | M3 | Hechizos base | Chispa y Susurro: ruido, luz, distracción, maná | |
 | M4 | Aprender observando | Barra de estudio, UI, guardado del hechizo | |
@@ -115,7 +115,8 @@ haces ruido a propósito
 | Input | Input System 1.20.1, acciones definidas en código dentro de `InputReader` |
 | Datos | ScriptableObjects |
 | UI | uGUI + TextMeshPro |
-| Versiones | Git, solo local, rama `main` |
+| Versiones | Git, rama `main`, remoto `origin` = https://github.com/DiegoLizarraga/Mana_Overclock (push solo cuando el usuario lo pida) |
+| Automatización | Unity CLI 1.0.1 + paquete `com.unity.pipeline` 1.0.1 (ver §7) |
 
 **Prohibido:** assets de pago y paquetes sin justificar.
 
@@ -149,23 +150,30 @@ Clases y métodos en `PascalCase` · campos privados `_camelCase` · constantes 
 10. **Prioridad absoluta: M2 (percepción).**
 11. **Commits sin coautor de Claude.** No se hace `push` sin que el usuario lo pida.
 
-### Restricción del entorno
+### Control del editor con el Unity CLI (desde el 25/11/2026)
 
-**Claude Code no puede abrir el editor de Unity ni hacer *playtest*.** El usuario es los ojos y las manos:
+El proyecto tiene el paquete `com.unity.pipeline` 1.0.1 y el equipo tiene el **Unity CLI** (`unity`, 1.0.1). Con el editor abierto, Claude Code lo controla directamente:
 
-- Se escribe el script y, si hace falta, se amplía `BootstrapSceneBuilder`.
-- El usuario pulsa el menú, luego Play, y reporta el error literal de consola o la sensación.
-- Se corrige **un solo problema** por vuelta.
-- Antes de dar algo por probado, se comprueba en disco que la escena se regeneró de verdad.
+- `unity status --project-path <proyecto>`: ver si el editor está conectado (`ready`).
+- `unity command script recompile` + `script recompile_status`: compilar y ver errores.
+- `unity command script eval --file <archivo.cs>`: ejecutar C# en el editor. Por ejemplo, `Grimorio.EditorTools.BootstrapSceneBuilder.BuildWithoutPrompts();` regenera la escena sin diálogos.
+- `unity command editor.playmode start` / `stop`, `console get`, `capture game_view`.
 
-Nunca pedir "prueba a ver si funciona" sin decir qué mirar. Nunca asumir que compila: pedir confirmación de que no hay errores en rojo.
+Trampas conocidas:
+
+- **PowerShell 5.1 elimina las comillas dobles** de los argumentos que pasa a programas externos: el C# con comillas va siempre en un archivo `--file`, nunca en línea.
+- **El teclado simulado solo llega a las acciones si la ventana Game tiene el foco** (`editorInputBehaviorInPlayMode = PointersAndKeyboardsRespectGameViewFocus`). Antes de simular teclas: `editor focus` y enfocar la GameView con `EditorWindow.GetWindow(GameView).Focus()`.
+- La consola suele llevar errores "Layout update failed to stabilize" del propio editor. No son del juego.
+
+**Lo que sigue siendo del usuario:** las **sensaciones** (si se siente bien, si la cámara marea, si el ritmo es bueno) y la aprobación de cada hito. Claude verifica lo comprobable (números, estados, errores) y el usuario juzga lo que se siente.
+
+Si el editor no está abierto o el CLI falla, se vuelve al método manual: el usuario pulsa el menú, luego Play, y reporta el error literal o la sensación. Se corrige **un solo problema** por vuelta, y nunca se pide "prueba a ver si funciona" sin decir qué mirar.
 
 ---
 
 ## 8. Siguiente paso concreto
 
-1. **Cerrar M1:** el usuario regenera la escena Bootstrap y prueba agacharse (altura, 1.6 m/s, techo bajo `LowCeiling`). Después: commit de la iteración 4 y actualización de este documento.
-2. **Arrancar M2 (percepción):** un autómata cápsula con `NavMeshAgent` que patrulla, te ve, sospecha, te persigue y te pierde. Antes de programar, acordar con el usuario el orden de iteraciones (por ejemplo: NavMesh y patrulla → `VisionSensor` con gizmos → `DetectionMeter` → `EnemyBrain` → oído y `NoiseSystem`).
+1. **Arrancar M2 (percepción):** un autómata cápsula con `NavMeshAgent` que patrulla, te ve, sospecha, te persigue y te pierde. Antes de programar, acordar con el usuario el orden de iteraciones (por ejemplo: NavMesh y patrulla → `VisionSensor` con gizmos → `DetectionMeter` → `EnemyBrain` → oído y `NoiseSystem`).
 
 ---
 

@@ -10,6 +10,17 @@ namespace Grimorio
         [Header("Velocidades (m/s)")]
         [SerializeField, Min(0f)] private float _walkSpeed = 3.2f;
         [SerializeField, Min(0f)] private float _runSpeed = 6.0f;
+        [SerializeField, Min(0f)] private float _crouchSpeed = 1.6f;
+
+        [Header("Postura")]
+        [Tooltip("Altura (m) de la cápsula de pie")]
+        [SerializeField, Min(0.5f)] private float _standingHeight = 1.8f;
+        [Tooltip("Altura (m) de la cápsula agachado")]
+        [SerializeField, Min(0.5f)] private float _crouchHeight = 1.1f;
+        [Tooltip("Segundos que tarda en pasar de una altura a otra")]
+        [SerializeField, Min(0.01f)] private float _heightTransitionTime = 0.15f;
+        [Tooltip("Activado: Ctrl/C alterna agachado. Desactivado: hay que mantener la tecla")]
+        [SerializeField] private bool _crouchIsToggle = true;
 
         [Header("Respuesta")]
         [Tooltip("Tiempo aproximado (s) para alcanzar la velocidad objetivo al arrancar o frenar")]
@@ -24,6 +35,11 @@ namespace Grimorio
 
         public float WalkSpeed => _walkSpeed;
         public float RunSpeed => _runSpeed;
+        public float CrouchSpeed => _crouchSpeed;
+        public float StandingHeight => _standingHeight;
+        public float CrouchHeight => _crouchHeight;
+        public float HeightTransitionTime => _heightTransitionTime;
+        public bool CrouchIsToggle => _crouchIsToggle;
         public float AccelerationTime => _accelerationTime;
         public float TurnSmoothTime => _turnSmoothTime;
         public float Gravity => _gravity;

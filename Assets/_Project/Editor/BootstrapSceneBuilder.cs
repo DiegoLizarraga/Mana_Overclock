@@ -25,8 +25,12 @@ namespace Grimorio.EditorTools
         private static readonly Vector3 RAMP_ROTATION = new Vector3(-20f, 0f, 0f);
         private static readonly Vector3 RAMP_SCALE = new Vector3(3f, 0.3f, 8f);
 
-        // Cuerpo del jugador. En la iteración 4 (agacharse) la altura pasa a leerse de PlayerConfig.
-        private const float PLAYER_HEIGHT = 1.8f;
+        // Techo bajo para probar agacharse: la parte de abajo queda a 1.4 m, entre la altura
+        // agachado (1.1) y de pie (1.8). Agachado cabes; de pie no.
+        private static readonly Vector3 LOW_CEILING_POSITION = new Vector3(-12f, 1.5f, 0f);
+        private static readonly Vector3 LOW_CEILING_SCALE = new Vector3(4f, 0.2f, 4f);
+
+        // Cuerpo del jugador. La altura sale de PlayerConfig; el radio es de la cápsula de pruebas.
         private const float PLAYER_RADIUS = 0.3f;
         private const float PLAYER_SPAWN_Y = 0.05f;
         private static readonly Vector3 NOSE_POSITION = new Vector3(0f, 0.3f, 0.6f);
@@ -51,6 +55,18 @@ namespace Grimorio.EditorTools
                 return;
             }
 
+            BuildScene();
+        }
+
+        // Versión sin diálogos para automatizar desde el Unity CLI (unity command script eval).
+        // Regenera la escena siempre y descarta los cambios sin guardar de la escena abierta.
+        public static void BuildWithoutPrompts()
+        {
+            BuildScene();
+        }
+
+        private static void BuildScene()
+        {
             EnsureFolder("Assets/_Project", "Data");
             EnsureFolder("Assets/_Project", "Scenes");
 
@@ -118,6 +134,12 @@ namespace Grimorio.EditorTools
             ramp.transform.position = RAMP_POSITION;
             ramp.transform.eulerAngles = RAMP_ROTATION;
             ramp.transform.localScale = RAMP_SCALE;
+
+            GameObject lowCeiling = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            lowCeiling.name = "LowCeiling";
+            lowCeiling.transform.SetParent(environment.transform);
+            lowCeiling.transform.position = LOW_CEILING_POSITION;
+            lowCeiling.transform.localScale = LOW_CEILING_SCALE;
         }
 
         private static PlayerMotor CreatePlayer(PlayerConfig config)
@@ -125,23 +147,26 @@ namespace Grimorio.EditorTools
             GameObject player = new GameObject("Player");
             player.transform.position = new Vector3(0f, PLAYER_SPAWN_Y, 0f);
 
-            CharacterController controller = player.AddComponent<CharacterController>();
-            controller.height = PLAYER_HEIGHT;
-            controller.radius = PLAYER_RADIUS;
-            controller.center = new Vector3(0f, PLAYER_HEIGHT / 2f, 0f);
+            float height = config.StandingHeight;
 
-            InputReader input = player.AddComponent<InputReader>();
-            PlayerMotor motor = player.AddComponent<PlayerMotor>();
-            SetReference(motor, "_config", config);
-            SetReference(motor, "_input", input);
+            CharacterController controller = player.AddComponent<CharacterController>();
+            controller.height = height;
+            controller.radius = PLAYER_RADIUS;
+            controller.center = new Vector3(0f, height / 2f, 0f);
 
             // Cuerpo visible: la cápsula primitiva mide 2 m de alto y 1 m de ancho
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Body";
             body.transform.SetParent(player.transform, false);
-            body.transform.localPosition = new Vector3(0f, PLAYER_HEIGHT / 2f, 0f);
-            body.transform.localScale = new Vector3(PLAYER_RADIUS * 2f, PLAYER_HEIGHT / 2f, PLAYER_RADIUS * 2f);
+            body.transform.localPosition = new Vector3(0f, height / 2f, 0f);
+            body.transform.localScale = new Vector3(PLAYER_RADIUS * 2f, height / 2f, PLAYER_RADIUS * 2f);
             RemoveCollider(body);
+
+            InputReader input = player.AddComponent<InputReader>();
+            PlayerMotor motor = player.AddComponent<PlayerMotor>();
+            SetReference(motor, "_config", config);
+            SetReference(motor, "_input", input);
+            SetReference(motor, "_body", body.transform);
 
             // Nariz para ver hacia dónde mira el personaje
             GameObject nose = GameObject.CreatePrimitive(PrimitiveType.Cube);

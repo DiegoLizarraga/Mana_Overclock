@@ -10,7 +10,7 @@ Se lee junto a `docs/GDD.md`. El GDD manda en el diseño; este archivo manda en 
 
 Implementar el juego en Unity, **un sistema a la vez**, con verificación del usuario en el editor entre iteraciones.
 
-El agente **no puede abrir Unity ni ejecutar la escena**. No ve la pantalla, no lee la consola, no puede hacer *playtest*. El usuario es los ojos, las manos y el criterio. Todo el método de la sección 8 sale de esa restricción.
+Desde el 25/11/2026 el agente **controla el editor abierto con el Unity CLI** (paquete `com.unity.pipeline`): compila, regenera la escena, entra en Play, simula teclado, lee la consola y hace capturas. Detalle y trampas en `docs/HANDOFF-CLAUDE-CODE.md` §7. **El usuario sigue siendo el criterio**: juzga las sensaciones y aprueba cada hito. Si el editor no está abierto o el CLI falla, se vuelve al método manual de la sección 8.
 
 ---
 
@@ -18,15 +18,15 @@ El agente **no puede abrir Unity ni ejecutar la escena**. No ve la pantalla, no 
 
 | Campo | Valor |
 |---|---|
-| Fase | M0 cerrado (16/11/2026). M1: iteraciones 1–3 aceptadas; la 4 (agacharse) está escrita pero sin verificar |
+| Fase | M0 cerrado (16/11/2026). **M1 cerrado (25/11/2026)**. Siguiente: M2 |
 | Unity instalado | Sí: 6000.6.8f1 (Unity 6.6) |
-| Paquetes | URP 17.6.0 · Input System 1.20.1 (Active Input Handling: nuevo) · Cinemachine 6.6.0 (API de Cinemachine 3, namespace `Unity.Cinemachine`) |
+| Paquetes | URP 17.6.0 · Input System 1.20.1 (Active Input Handling: nuevo) · Cinemachine 6.6.0 (API de Cinemachine 3, namespace `Unity.Cinemachine`) · Pipeline 1.0.1 (control del editor desde el Unity CLI) |
 | .NET disponible | 10.0.301 (solo valida sintaxis, no compila contra Unity) |
 | Proyecto Unity | `C:\Users\DiegoB)\Documents\Grimorio` (plantilla Universal 3D) |
-| Git | Solo local, rama `main`, sin remoto. Commits **sin coautor de Claude** |
+| Git | Rama `main`, remoto https://github.com/DiegoLizarraga/Mana_Overclock (push solo cuando el usuario lo pida). Commits **sin coautor de Claude** |
 | Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay`, `BootstrapSceneBuilder` (editor) |
 | Documento actual | **GDD v0.4 aprobado (25/11/2026)**: fusión con "Arcanista urbano". Ciudad de neón, autómatas de Vértice, magia contra máquina, protagonista adolescente con capucha gris, estilo low-poly |
-| Siguiente tarea | Verificar la iteración 4 de M1 (regenerar la escena y probar agacharse) y cerrar M1. Después, M2 |
+| Siguiente tarea | M2 (percepción): acordar el orden de iteraciones con el usuario antes de programar |
 
 **Actualizar esta tabla al cerrar cada hito.**
 
@@ -190,8 +190,9 @@ Ningún número de diseño dentro de un script.
 ```
 1. Acordar el sistema y su criterio de aceptación.
 2. El agente escribe scripts y explica qué componente va en qué GameObject.
-3. El usuario monta la escena: pulsa el menú del script de editor (o sigue pasos numerados si no hay script).
-4. El usuario pulsa Play y reporta: error literal o sensación.
+3. El agente regenera la escena y la prueba en Play con el Unity CLI (números, estados, errores).
+   Sin CLI: el usuario pulsa el menú del script de editor y luego Play, y reporta el error literal.
+4. El usuario juzga la sensación y aprueba.
 5. El agente corrige un solo problema.
 6. Repetir hasta cumplir el criterio.
 7. Actualizar estado y pasar al siguiente hito.
@@ -242,7 +243,7 @@ Entregables:
 5. `DebugOverlay` básico (F1) mostrando velocidad y postura.
 6. Escena `Bootstrap`: suelo, cuatro cubos de referencia, una rampa, un techo bajo y el jugador como cápsula, generada por `BootstrapSceneBuilder`.
 
-**Orden de iteraciones acordado:** 1) `PlayerConfig` + `InputReader` + `PlayerMotor` con cámara fija ✅ · 2) `DebugOverlay` ✅ · 3) cámara orbital ✅ · 4) agacharse (sin verificar) · 5) ajuste y cierre.
+**Orden de iteraciones acordado:** 1) `PlayerConfig` + `InputReader` + `PlayerMotor` con cámara fija ✅ · 2) `DebugOverlay` ✅ · 3) cámara orbital ✅ · 4) agacharse ✅ · 5) ajuste y cierre ✅. **M1 cerrado el 25/11/2026.**
 
 **Criterio de aceptación:** *"puedo moverme, correr y agacharme por el escenario, la cámara orbita con el ratón sin atravesar el suelo, y agacharme se nota en la altura y la velocidad"*.
 
