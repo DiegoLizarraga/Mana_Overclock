@@ -520,7 +520,7 @@ Ciudad nocturna con lluvia. **Lo corporativo es frío**: blanco, cian y neón, s
 
 | Fase | Personaje | Enemigos | Escenario |
 |---|---|---|---|
-| MVP | Cápsula gris con una "capucha" (cubo o media esfera) | Cápsulas con un "visor" que indica hacia dónde miran | Cubos y plano |
+| MVP | Adolescente provisional hecho con cubos de colores planos: sudadera y capucha grises, vaqueros, cara al frente (`BootstrapSceneBuilder`, 25/11/2026). Al agacharse se aplasta en vertical; la pose real llega con el modelo y las animaciones | Cápsulas con un "visor" que indica hacia dónde miran | Cubos y plano |
 | Versión 1 | Adolescente low-poly con capucha gris, rig humanoide compatible con Mixamo | Robots low-poly de packs gratuitos o modelos simples propios | Kit modular urbano/sci-fi low-poly gratuito |
 
 **Clips mínimos del jugador:** idle, agachado-idle, andar, agachado-andar, correr, lanzar, apuntar, recibir daño, capturado. (9)

@@ -33,8 +33,53 @@ namespace Grimorio.EditorTools
         // Cuerpo del jugador. La altura sale de PlayerConfig; el radio es de la cápsula de pruebas.
         private const float PLAYER_RADIUS = 0.3f;
         private const float PLAYER_SPAWN_Y = 0.05f;
-        private static readonly Vector3 NOSE_POSITION = new Vector3(0f, 0.3f, 0.6f);
-        private static readonly Vector3 NOSE_SCALE = new Vector3(0.3f, 0.15f, 0.3f);
+
+        // Personaje provisional (GDD 13): adolescente con sudadera de capucha gris, low-poly de
+        // colores planos, hecho con cubos. Las piezas están medidas para una altura de 1.8 m
+        // con el origen del cuerpo en su centro; si la altura de PlayerConfig cambia, se escala entero.
+        // Son valores de arte provisional, no números de diseño del juego.
+        private const float CHARACTER_REFERENCE_HEIGHT = 1.8f;
+        private const string MATERIALS_FOLDER = "Assets/_Project/Art/Materials";
+
+        private static readonly Color HOODIE_COLOR = new Color(0.52f, 0.53f, 0.55f);
+        private static readonly Color HOOD_COLOR = new Color(0.42f, 0.43f, 0.45f);
+        private static readonly Color SKIN_COLOR = new Color(0.86f, 0.66f, 0.52f);
+        private static readonly Color JEANS_COLOR = new Color(0.16f, 0.19f, 0.28f);
+        private static readonly Color SHOES_COLOR = new Color(0.12f, 0.12f, 0.13f);
+
+        private struct BodyPart
+        {
+            public string Name;
+            public Vector3 Position;   // relativa al centro del cuerpo (0.9 m sobre los pies)
+            public Vector3 Size;
+            public string Material;
+
+            public BodyPart(string name, Vector3 position, Vector3 size, string material)
+            {
+                Name = name;
+                Position = position;
+                Size = size;
+                Material = material;
+            }
+        }
+
+        private static readonly BodyPart[] CHARACTER_PARTS =
+        {
+            new BodyPart("Shoe_L", new Vector3(-0.1f, -0.86f, 0.03f), new Vector3(0.17f, 0.08f, 0.26f), "Shoes"),
+            new BodyPart("Shoe_R", new Vector3(0.1f, -0.86f, 0.03f), new Vector3(0.17f, 0.08f, 0.26f), "Shoes"),
+            new BodyPart("Leg_L", new Vector3(-0.1f, -0.46f, 0f), new Vector3(0.16f, 0.74f, 0.18f), "Jeans"),
+            new BodyPart("Leg_R", new Vector3(0.1f, -0.46f, 0f), new Vector3(0.16f, 0.74f, 0.18f), "Jeans"),
+            new BodyPart("Torso", new Vector3(0f, 0.2f, 0f), new Vector3(0.48f, 0.62f, 0.28f), "Hoodie"),
+            new BodyPart("Pocket", new Vector3(0f, 0.03f, 0.145f), new Vector3(0.3f, 0.14f, 0.02f), "Hood"),
+            new BodyPart("Arm_L", new Vector3(-0.31f, 0.18f, 0f), new Vector3(0.13f, 0.6f, 0.15f), "Hoodie"),
+            new BodyPart("Arm_R", new Vector3(0.31f, 0.18f, 0f), new Vector3(0.13f, 0.6f, 0.15f), "Hoodie"),
+            new BodyPart("Hand_L", new Vector3(-0.31f, -0.17f, 0f), new Vector3(0.1f, 0.1f, 0.11f), "Skin"),
+            new BodyPart("Hand_R", new Vector3(0.31f, -0.17f, 0f), new Vector3(0.1f, 0.1f, 0.11f), "Skin"),
+            new BodyPart("Head", new Vector3(0f, 0.67f, 0.01f), new Vector3(0.24f, 0.27f, 0.25f), "Skin"),
+            // La capucha envuelve la cabeza por arriba, los lados y detrás; la cara queda al frente
+            new BodyPart("Hood", new Vector3(0f, 0.7f, -0.035f), new Vector3(0.31f, 0.34f, 0.28f), "Hood"),
+            new BodyPart("HoodBack", new Vector3(0f, 0.5f, -0.13f), new Vector3(0.34f, 0.14f, 0.08f), "Hood"),
+        };
 
 
         [MenuItem("Grimorio/Montar escena Bootstrap")]
@@ -154,29 +199,68 @@ namespace Grimorio.EditorTools
             controller.radius = PLAYER_RADIUS;
             controller.center = new Vector3(0f, height / 2f, 0f);
 
-            // Cuerpo visible: la cápsula primitiva mide 2 m de alto y 1 m de ancho
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Body";
-            body.transform.SetParent(player.transform, false);
-            body.transform.localPosition = new Vector3(0f, height / 2f, 0f);
-            body.transform.localScale = new Vector3(PLAYER_RADIUS * 2f, height / 2f, PLAYER_RADIUS * 2f);
-            RemoveCollider(body);
+            // Cuerpo visible: PlayerMotor escala este nodo en vertical al agacharse
+            Transform body = CreateCharacter(player.transform, height);
 
             InputReader input = player.AddComponent<InputReader>();
             PlayerMotor motor = player.AddComponent<PlayerMotor>();
             SetReference(motor, "_config", config);
             SetReference(motor, "_input", input);
-            SetReference(motor, "_body", body.transform);
-
-            // Nariz para ver hacia dónde mira el personaje
-            GameObject nose = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            nose.name = "Nose";
-            nose.transform.SetParent(body.transform, false);
-            nose.transform.localPosition = NOSE_POSITION;
-            nose.transform.localScale = NOSE_SCALE;
-            RemoveCollider(nose);
+            SetReference(motor, "_body", body);
 
             return motor;
+        }
+
+        // Monta el adolescente provisional con cubos de colores planos.
+        // La cara (color piel) mira hacia +Z, que es el "adelante" del jugador.
+        private static Transform CreateCharacter(Transform parent, float height)
+        {
+            GameObject body = new GameObject("Body");
+            body.transform.SetParent(parent, false);
+            body.transform.localPosition = new Vector3(0f, height / 2f, 0f);
+            body.transform.localScale = Vector3.one * (height / CHARACTER_REFERENCE_HEIGHT);
+
+            EnsureFolder("Assets/_Project", "Art");
+            EnsureFolder("Assets/_Project/Art", "Materials");
+
+            foreach (BodyPart part in CHARACTER_PARTS)
+            {
+                GameObject piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                piece.name = part.Name;
+                piece.transform.SetParent(body.transform, false);
+                piece.transform.localPosition = part.Position;
+                piece.transform.localScale = part.Size;
+                piece.GetComponent<MeshRenderer>().sharedMaterial = GetCharacterMaterial(part.Material);
+                RemoveCollider(piece);
+            }
+
+            return body.transform;
+        }
+
+        private static Material GetCharacterMaterial(string name)
+        {
+            string path = $"{MATERIALS_FOLDER}/Character_{name}.mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+            {
+                return material;
+            }
+
+            Color color = name switch
+            {
+                "Hoodie" => HOODIE_COLOR,
+                "Hood" => HOOD_COLOR,
+                "Skin" => SKIN_COLOR,
+                "Jeans" => JEANS_COLOR,
+                _ => SHOES_COLOR,
+            };
+
+            // URP Lit mate: color liso, sin brillo, para el aspecto low-poly plano
+            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Smoothness", 0f);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         private static void SetupCamera(PlayerMotor motor, CameraConfig cameraConfig)
