@@ -18,15 +18,15 @@ El agente **no puede abrir Unity ni ejecutar la escena**. No ve la pantalla, no 
 
 | Campo | Valor |
 |---|---|
-| Fase | M0 cerrado (16/11/2026). En curso: M1 |
+| Fase | M0 cerrado (16/11/2026). M1: iteraciones 1–3 aceptadas; la 4 (agacharse) está escrita pero sin verificar |
 | Unity instalado | Sí: 6000.6.8f1 (Unity 6.6) |
 | Paquetes | URP 17.6.0 · Input System 1.20.1 (Active Input Handling: nuevo) · Cinemachine 6.6.0 (API de Cinemachine 3, namespace `Unity.Cinemachine`) |
 | .NET disponible | 10.0.301 (solo valida sintaxis, no compila contra Unity) |
 | Proyecto Unity | `C:\Users\DiegoB)\Documents\Grimorio` (plantilla Universal 3D) |
-| Git | Inicializado en la raíz del proyecto, rama `main` |
-| Scripts | Ninguno |
-| Documento actual | GDD v0.3.1: sandbox sistémico (El Recinto), sin niveles diseñados |
-| Siguiente tarea | M1, iteración 1: `PlayerConfig` + `InputReader` + `PlayerMotor` |
+| Git | Solo local, rama `main`, sin remoto. Commits **sin coautor de Claude** |
+| Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay`, `BootstrapSceneBuilder` (editor) |
+| Documento actual | **GDD v0.4 aprobado (25/11/2026)**: fusión con "Arcanista urbano". Ciudad de neón, autómatas de Vértice, magia contra máquina, protagonista adolescente con capucha gris, estilo low-poly |
+| Siguiente tarea | Verificar la iteración 4 de M1 (regenerar la escena y probar agacharse) y cerrar M1. Después, M2 |
 
 **Actualizar esta tabla al cerrar cada hito.**
 
@@ -111,6 +111,8 @@ Todo lo nuestro vive dentro de `_Project/`.
 | `HearingSensor` | Escuchar `NoiseSystem` | Visión |
 | `DetectionMeter` | Sumar y enfriar detección | Cambiar estados |
 | `EnemyBrain` | FSM: Patrol, Suspicious, Alert, Search, Down | Moverse a mano |
+| `SecurityCamera` | Sensor fijo: cono y medidor sin oído; alerta a los autómatas cercanos (GDD 6.1) | Perseguir |
+| `Interference` | *Glitch* en pantallas y cámaras cercanas al lanzar un hechizo (GDD 6.7) | Efectos de hechizo |
 | `PatrolRoute` | Waypoints y pausas | Persecución |
 | `EnemyTelegraph` | Anticipación visual y sonora | Daño |
 | `SpellData` | Datos de un hechizo (SO) | Comportamiento |
@@ -223,7 +225,7 @@ Ningún número de diseño dentro de un script.
 
 ## 10. Resumen para una sesión nueva
 
-> Es **Grimorio**: sigilo 3D en tercera persona donde un aprendiz aprende hechizos **observando** a los enemigos usarlos contra él. Sin combate cuerpo a cuerpo, sin XP, sin niveles, **sin niveles diseñados**: es un sandbox sistémico llamado El Recinto, donde las soluciones nacen de combinar luz, ruido, estados y hechizos. El bucle central es *provocar → esconderse → observar → aprender*. Unity 6 LTS + URP, `CharacterController`, NavMesh, Cinemachine, ScriptableObjects. La percepción (visión, oído, luz, detección) es el sistema crítico y se construye antes que los hechizos. El agente no puede abrir Unity: el usuario prueba y reporta. Diseño completo en `docs/GDD.md`.
+> Es **Grimorio**: sigilo 3D en tercera persona en una ciudad de neón. Un adolescente con capucha gris, aprendiz de arcanista, aprende hechizos **observando** cómo los usan contra él los autómatas de la megacorporación Vértice, y su magia analógica sabotea la tecnología. Sin combate cuerpo a cuerpo, sin XP, sin árbol de habilidades, **sin niveles diseñados**: es un sandbox sistémico llamado El Recinto (la planta baja de una torre de Vértice), donde las soluciones nacen de combinar luz, ruido, estados, tecnología y hechizos. El bucle central es *provocar → esconderse → observar → aprender*. Unity 6.6 + URP, `CharacterController`, NavMesh, Cinemachine, ScriptableObjects. La percepción (visión, oído, luz, detección) es el sistema crítico y se construye antes que los hechizos. El agente no puede abrir Unity: el usuario prueba y reporta. Diseño completo en `docs/GDD.md`.
 
 ---
 
@@ -237,11 +239,10 @@ Entregables:
 2. `PlayerMotor` con `CharacterController`: andar (3.2 m/s), correr (6.0), agachado (1.6), gravedad, giro suave.
 3. Cámara orbital con Cinemachine 3 (OrbitalFollow + Decollider). `ThirdPersonCamera` solo aplica `CameraConfig`.
 4. `PlayerConfig` y `CameraConfig` como ScriptableObjects con todos esos valores (ver GDD 6.6). Acciones de input definidas en código, sin `.inputactions`.
-
-**Orden de iteraciones acordado:** 1) `PlayerConfig` + `InputReader` + `PlayerMotor` con cámara fija · 2) `DebugOverlay` · 3) cámara orbital · 4) agacharse · 5) ajuste y cierre.
 5. `DebugOverlay` básico (F1) mostrando velocidad y postura.
-6. Escena `Bootstrap`: suelo, cuatro cubos de referencia, una rampa y el jugador como cápsula.
-7. Instrucciones numeradas para montarla.
+6. Escena `Bootstrap`: suelo, cuatro cubos de referencia, una rampa, un techo bajo y el jugador como cápsula, generada por `BootstrapSceneBuilder`.
+
+**Orden de iteraciones acordado:** 1) `PlayerConfig` + `InputReader` + `PlayerMotor` con cámara fija ✅ · 2) `DebugOverlay` ✅ · 3) cámara orbital ✅ · 4) agacharse (sin verificar) · 5) ajuste y cierre.
 
 **Criterio de aceptación:** *"puedo moverme, correr y agacharme por el escenario, la cámara orbita con el ratón sin atravesar el suelo, y agacharme se nota en la altura y la velocidad"*.
 
