@@ -17,6 +17,7 @@ namespace Grimorio
 
         private CinemachineOrbitalFollow _orbital;
         private CinemachineDecollider _decollider;
+        private float _followVelocity;
 
         private void Awake()
         {
@@ -66,8 +67,18 @@ namespace Grimorio
             float pitchSign = _config.InvertY ? 1f : -1f;
 
             InputAxis horizontal = _orbital.HorizontalAxis;
-            horizontal.Value = horizontal.ClampValue(
-                horizontal.Value + mouseDelta.x * _config.HorizontalSensitivity);
+            if (_config.FollowBehind)
+            {
+                // La cámara vuelve sola detrás del jugador; el ratón no la gira en horizontal
+                float behind = Mathf.SmoothDampAngle(horizontal.Value, _target.eulerAngles.y,
+                    ref _followVelocity, _config.FollowSmoothTime);
+                horizontal.Value = horizontal.ClampValue(behind);
+            }
+            else
+            {
+                horizontal.Value = horizontal.ClampValue(
+                    horizontal.Value + mouseDelta.x * _config.HorizontalSensitivity);
+            }
             _orbital.HorizontalAxis = horizontal;
 
             InputAxis vertical = _orbital.VerticalAxis;

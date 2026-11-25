@@ -9,6 +9,7 @@ namespace Grimorio
     {
         // Por debajo de esto el input se considera "sin mover" (evita giros con ruido mínimo)
         private const float MIN_INPUT_SQR = 0.0001f;
+        private const float MIN_AXIS_INPUT = 0.01f;
 
         // El sondeo de techo usa una esfera algo más estrecha que la cápsula para no rozar paredes
         private const float CEILING_PROBE_RADIUS_FACTOR = 0.9f;
@@ -89,12 +90,30 @@ namespace Grimorio
         private void Update()
         {
             float dt = Time.deltaTime;
-            Vector3 direction = GetCameraRelativeDirection(_input.Move);
-            bool hasInput = direction.sqrMagnitude > MIN_INPUT_SQR;
+            Vector2 move = _input.Move;
+            Vector3 direction;
+            bool movingBackward = false;
 
-            UpdatePosture(hasInput, dt);
-            UpdateHorizontalVelocity(direction, hasInput);
-            if (hasInput)
+            if (_config.ControlScheme == ControlScheme.CharacterRelative)
+            {
+                // A/D giran al personaje; W/S avanzan o retroceden hacia donde mira
+                transform.Rotate(0f, move.x * _config.TurnSpeed * dt, 0f);
+                float forwardInput = Mathf.Abs(move.y) > MIN_AXIS_INPUT ? Mathf.Sign(move.y) : 0f;
+                direction = transform.forward * forwardInput;
+                movingBackward = forwardInput < 0f;
+            }
+            else
+            {
+                direction = GetCameraRelativeDirection(move);
+            }
+
+            bool hasInput = direction.sqrMagnitude > MIN_INPUT_SQR;
+            // Solo se corre hacia delante: retroceder con Shift no levanta ni acelera
+            bool canSprint = hasInput && !movingBackward;
+
+            UpdatePosture(canSprint, dt);
+            UpdateHorizontalVelocity(direction, canSprint, movingBackward);
+            if (hasInput && _config.ControlScheme == ControlScheme.CameraRelative)
             {
                 RotateTowards(direction);
             }
@@ -184,9 +203,9 @@ namespace Grimorio
             return forward * input.y + right * input.x;
         }
 
-        private void UpdateHorizontalVelocity(Vector3 direction, bool hasInput)
+        private void UpdateHorizontalVelocity(Vector3 direction, bool canSprint, bool movingBackward)
         {
-            IsRunning = hasInput && !IsCrouching && _input.IsSprintHeld;
+            IsRunning = canSprint && !IsCrouching && _input.IsSprintHeld;
 
             float targetSpeed = _config.WalkSpeed;
             if (IsCrouching)
@@ -196,6 +215,11 @@ namespace Grimorio
             else if (IsRunning)
             {
                 targetSpeed = _config.RunSpeed;
+            }
+
+            if (movingBackward)
+            {
+                targetSpeed *= _config.BackwardSpeedFactor;
             }
 
             Vector3 targetVelocity = direction * targetSpeed;

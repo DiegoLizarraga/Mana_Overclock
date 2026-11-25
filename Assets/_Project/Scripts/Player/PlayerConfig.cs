@@ -22,6 +22,14 @@ namespace Grimorio
         [Tooltip("Activado: Ctrl/C alterna agachado. Desactivado: hay que mantener la tecla")]
         [SerializeField] private bool _crouchIsToggle = true;
 
+        [Header("Controles")]
+        [Tooltip("CharacterRelative: W avanza, S retrocede, A/D giran (cámara a la espalda). CameraRelative: WASD respecto a la cámara")]
+        [SerializeField] private ControlScheme _controlScheme = ControlScheme.CharacterRelative;
+        [Tooltip("Grados por segundo que gira el personaje con A/D (solo en CharacterRelative)")]
+        [SerializeField, Min(0f)] private float _turnSpeed = 150f;
+        [Tooltip("Velocidad al retroceder con S, como fracción de la de andar (solo en CharacterRelative)")]
+        [SerializeField, Range(0.1f, 1f)] private float _backwardSpeedFactor = 0.6f;
+
         [Header("Respuesta")]
         [Tooltip("Tiempo aproximado (s) para alcanzar la velocidad objetivo al arrancar o frenar")]
         [SerializeField, Min(0.01f)] private float _accelerationTime = 0.1f;
@@ -33,6 +41,9 @@ namespace Grimorio
         [Tooltip("Velocidad vertical (m/s) mientras pisa suelo, para que no rebote al bajar rampas")]
         [SerializeField] private float _groundedVerticalSpeed = -2f;
 
+        public ControlScheme ControlScheme => _controlScheme;
+        public float TurnSpeed => _turnSpeed;
+        public float BackwardSpeedFactor => _backwardSpeedFactor;
         public float WalkSpeed => _walkSpeed;
         public float RunSpeed => _runSpeed;
         public float CrouchSpeed => _crouchSpeed;

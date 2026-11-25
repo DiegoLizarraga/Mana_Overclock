@@ -145,8 +145,9 @@ El Recinto se abre por capas → nuevos autómatas → nuevos hechizos → nueva
 
 | Acción | Tecla |
 |---|---|
-| Mover | `WASD` |
-| Cámara | Ratón |
+| Avanzar / retroceder | `W` / `S` |
+| Girar | `A` / `D` |
+| Cámara | Automática, siempre a la espalda. El ratón solo sube o baja la vista |
 | Agacharse (sigilo) | `Ctrl` o `C` (alternar por defecto; ver 6.6) |
 | Correr | `Shift` |
 | Lanzar hechizo activo | Clic izquierdo |
@@ -293,6 +294,11 @@ Valores iniciales. Viven en `PlayerConfig` y `CameraConfig` (ScriptableObjects);
 | Altura agachado | 1.1 m |
 | Transición de altura | 0.15 s |
 | Modo de agacharse | Alternar (configurable a mantener) |
+| Esquema de control | Relativo al personaje (configurable a relativo a la cámara) |
+| Giro con `A`/`D` | 150 °/s |
+| Retroceder con `S` | 0.6 × la velocidad (1.92 m/s andando) |
+
+**Esquema de control** (25/11/2026, pedido por el usuario): la cámara va siempre a la espalda, así que `WASD` es **relativo al personaje**. `W` avanza hacia donde mira, `S` retrocede más despacio y `A`/`D` lo giran. Solo se corre hacia delante. Con la cámara a la espalda, un control relativo a la cámara haría girar al personaje sin fin, porque cada giro movería también la cámara. El esquema anterior (relativo a la cámara, con órbita por ratón) sigue disponible en `PlayerConfig` y `CameraConfig`.
 
 **Reglas de postura**
 
@@ -308,12 +314,15 @@ Valores iniciales. Viven en `PlayerConfig` y `CameraConfig` (ScriptableObjects);
 | Pitch mínimo | −30° |
 | Pitch máximo | 70° |
 | Pitch inicial | 20° |
+| Seguimiento | Siempre a la espalda del jugador; tarda ~0.2 s en recolocarse al girar |
 | Sensibilidad | 0.1 °/píxel horizontal y vertical, como punto de partida a ajustar por el usuario |
 | Invertir eje Y | No |
 | Altura del punto de mira | 1.5 m sobre los pies del jugador |
 | Colisión | No atraviesa suelo ni geometría (Decollider), radio 0.2 m |
 
-El movimiento es relativo a la cámara: `W` avanza hacia donde mira la cámara. El ratón queda bloqueado y oculto durante el juego; en el editor, `Esc` lo libera.
+El ratón queda bloqueado y oculto durante el juego (en el editor, `Esc` lo libera). Con el seguimiento a la espalda activado, el ratón no gira la cámara en horizontal; solo ajusta la altura de la vista.
+
+**Pendiente:** una **vista en primera persona**, que pidió el usuario para más adelante (decisión 18). Encaja con el esquema relativo al personaje.
 
 ### 6.7 Interferencia (magia contra máquina)
 
@@ -620,6 +629,7 @@ Equivalencia con el plan Arcanista urbano: su "greybox" son M1–M5 y su "vertic
 | 15 | ¿Qué hechizos salen? | Sueño y Atadura pasan a v2; entran Arco y Salto *(fusión v0.4, aprobado 25/11/2026)* |
 | 16 | ¿Protagonista y estilo? | **Adolescente con capucha gris**, estilo **low-poly de colores planos** *(decidido por el usuario 25/11/2026)* |
 | 17 | ¿Qué es El Recinto? | **Un distrito de 4 × 4 manzanas** (~170 × 170 m) con la torre de Vértice en el centro, en vez de solo la planta baja de la torre *(pedido por el usuario 25/11/2026)* |
+| 18 | ¿Cámara y controles? | **Cámara siempre a la espalda** y **WASD relativo al personaje** (A/D giran). Vista en primera persona **pendiente, para más adelante** *(pedido por el usuario 25/11/2026)* |
 
 ---
 

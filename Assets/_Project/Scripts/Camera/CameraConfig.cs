@@ -16,6 +16,12 @@ namespace Grimorio
         [Tooltip("Ángulo vertical (°) al empezar")]
         [SerializeField, Range(-89f, 89f)] private float _initialPitch = 20f;
 
+        [Header("Seguimiento")]
+        [Tooltip("Activado: la cámara se coloca sola detrás del jugador y el ratón no la gira en horizontal")]
+        [SerializeField] private bool _followBehind = true;
+        [Tooltip("Tiempo aproximado (s) que tarda la cámara en volver detrás del jugador cuando gira")]
+        [SerializeField, Min(0.01f)] private float _followSmoothTime = 0.2f;
+
         [Header("Ratón")]
         [Tooltip("Grados que gira la cámara por cada píxel de movimiento horizontal del ratón")]
         [SerializeField, Min(0f)] private float _horizontalSensitivity = 0.1f;
@@ -33,6 +39,8 @@ namespace Grimorio
         [Tooltip("Capas que la cámara no puede atravesar")]
         [SerializeField] private LayerMask _collisionLayers = 1; // capa Default
 
+        public bool FollowBehind => _followBehind;
+        public float FollowSmoothTime => _followSmoothTime;
         public float Distance => _distance;
         public float MinPitch => _minPitch;
         public float MaxPitch => _maxPitch;
