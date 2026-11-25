@@ -83,7 +83,9 @@ Assets/
       Sandbox/         # RecintoDirector, ReactiveObject, EnemySpawner, Objective, Checkpoint
       UI/              # HUD, VisibilityEye, DetectionArc, StudyBar, SpellWheel
       Debug/           # DebugOverlay
-    Editor/            # Scripts de editor: BootstrapSceneBuilder (menú Grimorio)
+      Environment/     # RainController (ambiente: lluvia que se para bajo techo)
+    Editor/            # Builders del menú Grimorio: BootstrapSceneBuilder, CitySceneBuilder
+                       # (+ CityFacades, CityProps, CityAtmosphere, TowerInterior), FlatMaterials, BoxBatch
     Data/              # .asset de ScriptableObjects
     UI/
 ```

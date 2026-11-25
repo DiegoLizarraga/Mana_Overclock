@@ -318,7 +318,8 @@ Valores iniciales. Viven en `PlayerConfig` y `CameraConfig` (ScriptableObjects);
 | Sensibilidad | 0.1 °/píxel horizontal y vertical, como punto de partida a ajustar por el usuario |
 | Invertir eje Y | No |
 | Altura del punto de mira | 1.5 m sobre los pies del jugador |
-| Colisión | No atraviesa suelo ni geometría (Decollider), radio 0.2 m |
+| Colisión | No atraviesa suelo ni geometría (Decollider), radio 0.2 m. La detección de suelo mira solo 1.5 m hacia arriba, para no confundir techos con suelo en interiores |
+| Oclusión | Si una pared se interpone entre la cámara y el jugador, la cámara se acerca (Deoccluder), hasta un mínimo de 0.5 m |
 
 El ratón queda bloqueado y oculto durante el juego (en el editor, `Esc` lo libera). Con el seguimiento a la espalda activado, el ratón no gira la cámara en horizontal; solo ajusta la altura de la vista.
 
@@ -448,7 +449,15 @@ Si las soluciones las escribe el diseñador, el jugador las descubre una vez y e
 - **La torre de Vértice** en una manzana central, visible desde cualquier calle. Su planta baja (vestíbulo con **pasarela elevada**, oficinas y sala de servidores) es el interior principal del distrito y la meta habitual.
 - **Interiores jugables** solo donde aportan sistemas (la torre, algún almacén). El resto de edificios son volumen, tejados y cornisas: con Salto se puede subir a los tejados bajos.
 
-Construcción por pasadas: 1) trazado y volumetría ✅ · 2) ventanas, puertas y fachadas con detalle · 3) farolas, neones y mobiliario urbano · 4) iluminación nocturna y lluvia · 5) interior de la torre.
+Construcción por pasadas, todas hechas el 25/11/2026:
+
+1. **Trazado y volumetría** ✅
+2. **Fachadas** ✅: ventanas por planta (un 35 % encendidas), cornisas entre plantas y bandas en la torre.
+3. **Calle** ✅: una farola con luz real y una papelera en cada cruce, pasos de cebra, neones en el 40 % de las plantas bajas y bancos en los parques. Las farolas solo están en los cruces: entre una y otra quedan tramos en **penumbra**, que son el terreno del sigilo (6.2).
+4. **Noche** ✅: luna fría, niebla, lluvia que sigue al jugador y se para bajo techo, asfalto mojado, y bloom, ACES y viñeta.
+5. **Interior de la torre** ✅: vestíbulo de 8 m con recepción, pilares y fuente; oficinas; escalera a una **pasarela a 4 m**; y **sala de servidores** con el **núcleo de datos** (el objetivo).
+
+Rendimiento medido en el editor: unos 130–160 FPS.
 - **Objetos con reacciones**: farolas y neones, pantallas, cámaras, aspersores, tuberías de gas, puertas eléctricas, generadores, charcos, cristaleras y barreras láser.
 - **3–6 autómatas** con rutinas propias que siguen sin ti.
 - **Un objetivo simple y sistémico**: robar un núcleo de datos, apagar el servidor principal o llegar a la pasarela.
