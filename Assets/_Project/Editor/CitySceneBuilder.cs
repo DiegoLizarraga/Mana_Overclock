@@ -124,6 +124,11 @@ namespace Grimorio.EditorTools
             }
             CreateBoundaries(city);
 
+            // Pasada 3: farolas, papeleras y pasos de cebra
+            Vector3[] intersections = Intersections();
+            CityProps.AddCrosswalks(city, intersections, STREET_WIDTH, CityWidth / 2f);
+            CityProps.AddStreetLights(city, intersections, STREET_WIDTH, SIDEWALK_HEIGHT);
+
             // El jugador aparece en el cruce central (0, 0), mirando hacia la torre
             PlayerMotor motor = BootstrapSceneBuilder.CreatePlayer(config);
             BootstrapSceneBuilder.SetupCamera(motor, cameraConfig);
@@ -245,6 +250,9 @@ namespace Grimorio.EditorTools
 
             // Pasada 2: ventanas y cornisas
             CityFacades.AddBuildingDetails(building, width, depth, height, doorSide, _detailRandom);
+
+            // Pasada 3: letrero de neón en algunas plantas bajas
+            CityProps.AddNeonSign(building, width, depth, doorSide, _detailRandom);
         }
 
         // La torre de Vértice: alta, fría y corporativa, visible desde cualquier calle
@@ -297,6 +305,23 @@ namespace Grimorio.EditorTools
                 top.transform.rotation = Quaternion.Euler(0f, Range(random, 0f, 90f), 0f);
                 BootstrapSceneBuilder.RemoveCollider(top);
             }
+
+            CityProps.AddParkBenches(block, center, lot, SIDEWALK_HEIGHT + 0.02f, _detailRandom);
+        }
+
+        // Centros de todos los cruces de calles
+        private static Vector3[] Intersections()
+        {
+            Vector3[] result = new Vector3[(BLOCKS_X + 1) * (BLOCKS_Z + 1)];
+            int n = 0;
+            for (int i = 0; i <= BLOCKS_X; i++)
+            {
+                for (int j = 0; j <= BLOCKS_Z; j++)
+                {
+                    result[n++] = new Vector3(StreetCenter(i, CityWidth), 0f, StreetCenter(j, CityDepth));
+                }
+            }
+            return result;
         }
 
         // Muros invisibles en el borde exterior para no caerse del mapa
@@ -333,7 +358,7 @@ namespace Grimorio.EditorTools
             }
         }
 
-        private static GameObject CreateBox(string name, Transform parent, Vector3 position, Vector3 size, Material material)
+        internal static GameObject CreateBox(string name, Transform parent, Vector3 position, Vector3 size, Material material)
         {
             GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = name;
