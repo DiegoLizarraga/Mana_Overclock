@@ -69,6 +69,8 @@ namespace Grimorio.EditorTools
             new Color(0.25f, 0.35f, 0.42f),
         };
 
+        private static System.Random _detailRandom;
+
         private static float CityWidth => BLOCKS_X * BLOCK_SIZE + (BLOCKS_X + 1) * STREET_WIDTH;
         private static float CityDepth => BLOCKS_Z * BLOCK_SIZE + (BLOCKS_Z + 1) * STREET_WIDTH;
 
@@ -108,6 +110,8 @@ namespace Grimorio.EditorTools
             CameraConfig cameraConfig = BootstrapSceneBuilder.GetOrCreateAsset<CameraConfig>(BootstrapSceneBuilder.CAMERA_CONFIG_PATH);
 
             System.Random random = new System.Random(RANDOM_SEED);
+            // Los detalles usan su propia semilla para que añadirlos no cambie el trazado ni los edificios
+            _detailRandom = new System.Random(RANDOM_SEED + 1);
             Transform city = new GameObject("City").transform;
 
             CreateStreets(city);
@@ -238,6 +242,9 @@ namespace Grimorio.EditorTools
                 basePosition + new Vector3(0f, DOOR_SIZE.y / 2f, (depth / 2f + DOOR_SIZE.z / 2f) * doorSide),
                 DOOR_SIZE, FlatMaterials.Get("City_Door", DOOR));
             BootstrapSceneBuilder.RemoveCollider(door);
+
+            // Pasada 2: ventanas y cornisas
+            CityFacades.AddBuildingDetails(building, width, depth, height, doorSide, _detailRandom);
         }
 
         // La torre de Vértice: alta, fría y corporativa, visible desde cualquier calle
@@ -258,6 +265,8 @@ namespace Grimorio.EditorTools
             GameObject crown = CreateBox("Crown", tower, basePosition + Vector3.up * (TOWER_HEIGHT + 3f),
                 new Vector3(TOWER_FOOTPRINT * 0.6f, 6f, TOWER_FOOTPRINT * 0.6f), frame);
             BootstrapSceneBuilder.RemoveCollider(crown);
+
+            CityFacades.AddTowerBands(tower, TOWER_FOOTPRINT, 6f, TOWER_HEIGHT);
         }
 
         private static void CreatePark(Transform block, Vector3 center, System.Random random)
