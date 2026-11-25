@@ -24,7 +24,7 @@ Desde el 25/11/2026 el agente **controla el editor abierto con el Unity CLI** (p
 | .NET disponible | 10.0.301 (solo valida sintaxis, no compila contra Unity) |
 | Proyecto Unity | `C:\Users\DiegoB)\Documents\Grimorio` (plantilla Universal 3D) |
 | Git | Rama `main`, remoto https://github.com/DiegoLizarraga/Mana_Overclock (push solo cuando el usuario lo pida). Commits **sin coautor de Claude** |
-| Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay`, `BootstrapSceneBuilder` (editor) |
+| Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay` · editor: `BootstrapSceneBuilder`, `CitySceneBuilder`, `FlatMaterials`. Escenas: `Bootstrap` (pruebas) y `Ciudad` (El Recinto) |
 | Documento actual | **GDD v0.4 aprobado (25/11/2026)**: fusión con "Arcanista urbano". Ciudad de neón, autómatas de Vértice, magia contra máquina, protagonista adolescente con capucha gris, estilo low-poly |
 | Siguiente tarea | M2 (percepción): acordar el orden de iteraciones con el usuario antes de programar |
 

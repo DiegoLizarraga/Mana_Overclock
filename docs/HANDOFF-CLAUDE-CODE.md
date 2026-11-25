@@ -62,7 +62,7 @@ La conversación pasó por cuatro etapas. **Solo la cuarta está vigente.**
 | Sensores fijos | Cámaras de seguridad: cono y medidor, sin oído, no persiguen | §6.1 |
 | Estados | Reiniciando, Distraído, Cegado, Silenciado, Aturdido, Mojado, Sobrecalentado | §6.4 |
 | Interferencia | Tu magia provoca *glitch* en pantallas a 4 m y pone cámaras en Sospecha | §6.7 |
-| El Recinto | Planta baja de una torre de Vértice, 40 × 40 m: vestíbulo con pasarela, oficinas, servidores, almacén, patio | §10 |
+| El Recinto | Distrito de 4 × 4 manzanas (~170 × 170 m) con la torre de Vértice en el centro; escena `Ciudad`, generada por `CitySceneBuilder` (menú Grimorio → Montar escena Ciudad) | §10 |
 | Movimiento | Sin salto. La verticalidad la da el hechizo Salto | §6.6 |
 | Protagonista y estilo | Adolescente con sudadera de capucha gris; low-poly de colores planos | §13 |
 

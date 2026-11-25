@@ -433,10 +433,13 @@ Si las soluciones las escribe el diseñador, el jugador las descubre una vez y e
 
 ### Qué es El Recinto
 
-La planta baja de una torre de Vértice. Una sola zona cerrada de unos 40 × 40 m, de noche y con lluvia, con:
+**Un distrito de la ciudad** (cambio del 25/11/2026, pedido por el usuario con referencias de ciudad low-poly): **4 × 4 manzanas** de 30 m separadas por calles de 10 m, unos **170 × 170 m**, cerrado por sus bordes. Es de noche y llueve. La escena es `Assets/_Project/Scenes/Ciudad.unity` y la genera `CitySceneBuilder` (menú **Grimorio → Montar escena Ciudad**). Contiene:
 
-- **Un vestíbulo central** a doble altura: pilares, escaleras, una fuente decorativa (agua para Mojado) y una **pasarela elevada** que solo se alcanza con Salto o por una escalera vigilada.
-- **Cuatro estancias** conectadas: oficinas, sala de servidores, almacén de carga y patio exterior con lluvia.
+- **Calles con aceras** elevadas, edificios de fachadas variadas (ladrillo, amarillo, azul grisáceo, beige) y **parques** con árboles.
+- **La torre de Vértice** en una manzana central, visible desde cualquier calle. Su planta baja (vestíbulo con **pasarela elevada**, oficinas y sala de servidores) es el interior principal del distrito y la meta habitual.
+- **Interiores jugables** solo donde aportan sistemas (la torre, algún almacén). El resto de edificios son volumen, tejados y cornisas: con Salto se puede subir a los tejados bajos.
+
+Construcción por pasadas: 1) trazado y volumetría ✅ · 2) ventanas, puertas y fachadas con detalle · 3) farolas, neones y mobiliario urbano · 4) iluminación nocturna y lluvia · 5) interior de la torre.
 - **Objetos con reacciones**: farolas y neones, pantallas, cámaras, aspersores, tuberías de gas, puertas eléctricas, generadores, charcos, cristaleras y barreras láser.
 - **3–6 autómatas** con rutinas propias que siguen sin ti.
 - **Un objetivo simple y sistémico**: robar un núcleo de datos, apagar el servidor principal o llegar a la pasarela.
@@ -616,6 +619,7 @@ Equivalencia con el plan Arcanista urbano: su "greybox" son M1–M5 y su "vertic
 | 14 | ¿Árbol de habilidades? | **No**. El plan nuevo lo proponía; contradice la sección 9 *(fusión v0.4, aprobado 25/11/2026)* |
 | 15 | ¿Qué hechizos salen? | Sueño y Atadura pasan a v2; entran Arco y Salto *(fusión v0.4, aprobado 25/11/2026)* |
 | 16 | ¿Protagonista y estilo? | **Adolescente con capucha gris**, estilo **low-poly de colores planos** *(decidido por el usuario 25/11/2026)* |
+| 17 | ¿Qué es El Recinto? | **Un distrito de 4 × 4 manzanas** (~170 × 170 m) con la torre de Vértice en el centro, en vez de solo la planta baja de la torre *(pedido por el usuario 25/11/2026)* |
 
 ---
 

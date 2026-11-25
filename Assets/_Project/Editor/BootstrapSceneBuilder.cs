@@ -13,8 +13,8 @@ namespace Grimorio.EditorTools
     {
         private const string DATA_FOLDER = "Assets/_Project/Data";
         private const string SCENES_FOLDER = "Assets/_Project/Scenes";
-        private const string CONFIG_PATH = DATA_FOLDER + "/PlayerConfig.asset";
-        private const string CAMERA_CONFIG_PATH = DATA_FOLDER + "/CameraConfig.asset";
+        internal const string CONFIG_PATH = DATA_FOLDER + "/PlayerConfig.asset";
+        internal const string CAMERA_CONFIG_PATH = DATA_FOLDER + "/CameraConfig.asset";
         private const string SCENE_PATH = SCENES_FOLDER + "/Bootstrap.unity";
 
         // Geometría de la escena de pruebas (es escenario, no números de diseño del juego)
@@ -39,7 +39,6 @@ namespace Grimorio.EditorTools
         // con el origen del cuerpo en su centro; si la altura de PlayerConfig cambia, se escala entero.
         // Son valores de arte provisional, no números de diseño del juego.
         private const float CHARACTER_REFERENCE_HEIGHT = 1.8f;
-        private const string MATERIALS_FOLDER = "Assets/_Project/Art/Materials";
 
         private static readonly Color HOODIE_COLOR = new Color(0.52f, 0.53f, 0.55f);
         private static readonly Color HOOD_COLOR = new Color(0.42f, 0.43f, 0.45f);
@@ -131,7 +130,7 @@ namespace Grimorio.EditorTools
         }
 
         // Carga el asset si existe; si no, lo crea con los valores por defecto del script (los del GDD)
-        private static T GetOrCreateAsset<T>(string path) where T : ScriptableObject
+        internal static T GetOrCreateAsset<T>(string path) where T : ScriptableObject
         {
             T asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset != null)
@@ -187,7 +186,7 @@ namespace Grimorio.EditorTools
             lowCeiling.transform.localScale = LOW_CEILING_SCALE;
         }
 
-        private static PlayerMotor CreatePlayer(PlayerConfig config)
+        internal static PlayerMotor CreatePlayer(PlayerConfig config)
         {
             GameObject player = new GameObject("Player");
             player.transform.position = new Vector3(0f, PLAYER_SPAWN_Y, 0f);
@@ -220,9 +219,6 @@ namespace Grimorio.EditorTools
             body.transform.localPosition = new Vector3(0f, height / 2f, 0f);
             body.transform.localScale = Vector3.one * (height / CHARACTER_REFERENCE_HEIGHT);
 
-            EnsureFolder("Assets/_Project", "Art");
-            EnsureFolder("Assets/_Project/Art", "Materials");
-
             foreach (BodyPart part in CHARACTER_PARTS)
             {
                 GameObject piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -239,13 +235,6 @@ namespace Grimorio.EditorTools
 
         private static Material GetCharacterMaterial(string name)
         {
-            string path = $"{MATERIALS_FOLDER}/Character_{name}.mat";
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null)
-            {
-                return material;
-            }
-
             Color color = name switch
             {
                 "Hoodie" => HOODIE_COLOR,
@@ -255,15 +244,10 @@ namespace Grimorio.EditorTools
                 _ => SHOES_COLOR,
             };
 
-            // URP Lit mate: color liso, sin brillo, para el aspecto low-poly plano
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            material.SetColor("_BaseColor", color);
-            material.SetFloat("_Smoothness", 0f);
-            AssetDatabase.CreateAsset(material, path);
-            return material;
+            return FlatMaterials.Get($"Character_{name}", color);
         }
 
-        private static void SetupCamera(PlayerMotor motor, CameraConfig cameraConfig)
+        internal static void SetupCamera(PlayerMotor motor, CameraConfig cameraConfig)
         {
             Camera camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
@@ -296,7 +280,7 @@ namespace Grimorio.EditorTools
             SetReference(thirdPerson, "_target", cameraTarget.transform);
         }
 
-        private static void CreateDebugOverlay(PlayerMotor motor)
+        internal static void CreateDebugOverlay(PlayerMotor motor)
         {
             GameObject overlayObject = new GameObject("DebugOverlay");
             DebugOverlay overlay = overlayObject.AddComponent<DebugOverlay>();
@@ -318,7 +302,7 @@ namespace Grimorio.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void RemoveCollider(GameObject go)
+        internal static void RemoveCollider(GameObject go)
         {
             Collider collider = go.GetComponent<Collider>();
             if (collider != null)
@@ -327,7 +311,7 @@ namespace Grimorio.EditorTools
             }
         }
 
-        private static void EnsureFolder(string parent, string name)
+        internal static void EnsureFolder(string parent, string name)
         {
             if (!AssetDatabase.IsValidFolder($"{parent}/{name}"))
             {
