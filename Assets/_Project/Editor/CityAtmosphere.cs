@@ -109,12 +109,25 @@ namespace Grimorio.EditorTools
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(RAIN_AREA, RAIN_AREA, 0.5f);
 
+            // Las gotas mueren al tocar cualquier superficie: así no llueve dentro de los edificios
+            ParticleSystem.CollisionModule collision = particles.collision;
+            collision.enabled = true;
+            collision.type = ParticleSystemCollisionType.World;
+            collision.mode = ParticleSystemCollisionMode.Collision3D;
+            collision.quality = ParticleSystemCollisionQuality.Medium;
+            collision.lifetimeLoss = 1f;
+            collision.collidesWith = 1;   // capa Default
+            collision.enableDynamicColliders = false;
+
             ParticleSystemRenderer renderer = rain.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Stretch;
             renderer.velocityScale = 0.05f;
             renderer.lengthScale = 1f;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.sharedMaterial = FlatMaterials.GetParticle("City_Rain", RAIN_COLOR);
+
+            // Bajo techo deja de llover (ver RainController)
+            rain.AddComponent<RainController>();
         }
 
         private static void SetupPostProcessing()

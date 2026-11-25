@@ -30,7 +30,7 @@ namespace Grimorio.EditorTools
         private const float NEON_CHANCE = 0.4f;
         private const float NEON_HEIGHT = 3.6f;
         private const float NEON_MAX_WIDTH = 5f;
-        private const float NEON_EMISSION = 4f;
+        private const float NEON_EMISSION = 2.2f;
         private static readonly Color[] NEON_COLORS =
         {
             new Color(1f, 0.2f, 0.6f),   // rosa

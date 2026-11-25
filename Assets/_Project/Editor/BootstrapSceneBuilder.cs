@@ -189,6 +189,7 @@ namespace Grimorio.EditorTools
         internal static PlayerMotor CreatePlayer(PlayerConfig config)
         {
             GameObject player = new GameObject("Player");
+            player.tag = "Player";   // la cámara (Deoccluder) ignora lo que lleve esta etiqueta
             player.transform.position = new Vector3(0f, PLAYER_SPAWN_Y, 0f);
 
             float height = config.StandingHeight;
@@ -272,6 +273,7 @@ namespace Grimorio.EditorTools
             cinemachineCamera.Target.TrackingTarget = cameraTarget.transform;
             playerCamera.AddComponent<CinemachineOrbitalFollow>();
             playerCamera.AddComponent<CinemachineRotationComposer>();
+            playerCamera.AddComponent<CinemachineDeoccluder>();
             playerCamera.AddComponent<CinemachineDecollider>();
 
             ThirdPersonCamera thirdPerson = playerCamera.AddComponent<ThirdPersonCamera>();

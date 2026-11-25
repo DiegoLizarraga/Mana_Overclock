@@ -38,6 +38,10 @@ namespace Grimorio
         [SerializeField, Min(0.01f)] private float _collisionRadius = 0.2f;
         [Tooltip("Capas que la cámara no puede atravesar")]
         [SerializeField] private LayerMask _collisionLayers = 1; // capa Default
+        [Tooltip("Cuánto (m) mira hacia arriba la detección de suelo. Pequeño para que en interiores no confunda el techo con el suelo")]
+        [SerializeField, Min(0.1f)] private float _groundProbeHeight = 1.5f;
+        [Tooltip("Distancia mínima (m) a la que la cámara se acerca al jugador cuando una pared se interpone")]
+        [SerializeField, Min(0.1f)] private float _minDistanceWhenOccluded = 0.5f;
 
         public bool FollowBehind => _followBehind;
         public float FollowSmoothTime => _followSmoothTime;
@@ -51,5 +55,7 @@ namespace Grimorio
         public float TargetHeight => _targetHeight;
         public float CollisionRadius => _collisionRadius;
         public LayerMask CollisionLayers => _collisionLayers;
+        public float GroundProbeHeight => _groundProbeHeight;
+        public float MinDistanceWhenOccluded => _minDistanceWhenOccluded;
     }
 }

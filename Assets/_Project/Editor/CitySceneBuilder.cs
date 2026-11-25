@@ -272,15 +272,19 @@ namespace Grimorio.EditorTools
             Material glass = FlatMaterials.Get("City_TowerGlass", TOWER_GLASS);
             Material frame = FlatMaterials.Get("City_TowerFrame", TOWER_FRAME);
 
-            CreateBox("Lobby", tower, basePosition + Vector3.up * 3f,
-                new Vector3(TOWER_FOOTPRINT + 4f, 6f, TOWER_FOOTPRINT + 4f), frame);
-            CreateBox("Shaft", tower, basePosition + Vector3.up * (TOWER_HEIGHT / 2f),
-                new Vector3(TOWER_FOOTPRINT, TOWER_HEIGHT, TOWER_FOOTPRINT), glass);
+            // Pasada 5: planta baja jugable (vestíbulo, oficinas, pasarela, servidores)
+            TowerInterior.Build(tower, glass, frame);
+
+            // El fuste arranca encima del forjado del vestíbulo
+            float shaftBase = TowerInterior.LOBBY_HEIGHT + TowerInterior.SLAB_THICKNESS;
+            float shaftHeight = TOWER_HEIGHT - shaftBase;
+            CreateBox("Shaft", tower, basePosition + Vector3.up * (shaftBase + shaftHeight / 2f),
+                new Vector3(TOWER_FOOTPRINT, shaftHeight, TOWER_FOOTPRINT), glass);
             GameObject crown = CreateBox("Crown", tower, basePosition + Vector3.up * (TOWER_HEIGHT + 3f),
                 new Vector3(TOWER_FOOTPRINT * 0.6f, 6f, TOWER_FOOTPRINT * 0.6f), frame);
             BootstrapSceneBuilder.RemoveCollider(crown);
 
-            CityFacades.AddTowerBands(tower, TOWER_FOOTPRINT, 6f, TOWER_HEIGHT);
+            CityFacades.AddTowerBands(tower, TOWER_FOOTPRINT, shaftBase, TOWER_HEIGHT);
         }
 
         private static void CreatePark(Transform block, Vector3 center, System.Random random)

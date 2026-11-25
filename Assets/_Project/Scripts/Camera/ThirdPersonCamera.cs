@@ -3,13 +3,16 @@ using UnityEngine;
 
 namespace Grimorio
 {
-    // Cámara orbital en tercera persona sobre Cinemachine 3.
-    // No calcula la órbita: aplica CameraConfig a OrbitalFollow y Decollider,
-    // y mueve los ejes de la órbita con el ratón que lee InputReader.
+    // Cámara en tercera persona sobre Cinemachine 3.
+    // No calcula la órbita: aplica CameraConfig a OrbitalFollow, Decollider y Deoccluder,
+    // y mueve los ejes de la órbita (sola detrás del jugador, o con el ratón).
     [RequireComponent(typeof(CinemachineOrbitalFollow))]
     [RequireComponent(typeof(CinemachineDecollider))]
     public class ThirdPersonCamera : MonoBehaviour
     {
+        // Etiqueta del jugador: el Deoccluder no lo trata como obstáculo
+        private const string PLAYER_TAG = "Player";
+
         [SerializeField] private CameraConfig _config;
         [SerializeField] private InputReader _input;
         [Tooltip("Punto al que sigue y mira la cámara (hijo del jugador). Su altura la fija CameraConfig")]
@@ -17,12 +20,14 @@ namespace Grimorio
 
         private CinemachineOrbitalFollow _orbital;
         private CinemachineDecollider _decollider;
+        private CinemachineDeoccluder _deoccluder;   // opcional: acerca la cámara si una pared tapa al jugador
         private float _followVelocity;
 
         private void Awake()
         {
             _orbital = GetComponent<CinemachineOrbitalFollow>();
             _decollider = GetComponent<CinemachineDecollider>();
+            _deoccluder = GetComponent<CinemachineDeoccluder>();
 
             if (_config == null || _input == null || _target == null)
             {
@@ -112,10 +117,26 @@ namespace Grimorio
             decollision.ObstacleLayers = _config.CollisionLayers;
             _decollider.Decollision = decollision;
 
+            // La detección de suelo mira poco hacia arriba: con el valor por defecto (10 m),
+            // en interiores tomaba el techo por suelo y subía la cámara por encima
             CinemachineDecollider.TerrainSettings terrain = _decollider.TerrainResolution;
             terrain.Enabled = true;
             terrain.TerrainLayers = _config.CollisionLayers;
+            terrain.MaximumRaycast = _config.GroundProbeHeight;
             _decollider.TerrainResolution = terrain;
+
+            if (_deoccluder != null)
+            {
+                _deoccluder.CollideAgainst = _config.CollisionLayers;
+                _deoccluder.IgnoreTag = PLAYER_TAG;
+                _deoccluder.MinimumDistanceFromTarget = _config.MinDistanceWhenOccluded;
+
+                CinemachineDeoccluder.ObstacleAvoidance avoid = _deoccluder.AvoidObstacles;
+                avoid.Enabled = true;
+                avoid.Strategy = CinemachineDeoccluder.ObstacleAvoidance.ResolutionStrategy.PullCameraForward;
+                avoid.CameraRadius = _config.CollisionRadius;
+                _deoccluder.AvoidObstacles = avoid;
+            }
         }
     }
 }
