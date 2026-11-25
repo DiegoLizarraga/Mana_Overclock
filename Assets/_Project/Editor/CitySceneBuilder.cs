@@ -45,6 +45,9 @@ namespace Grimorio.EditorTools
 
         // Paleta (GDD 13): ladrillos y colores de fachada variados, la torre fría y corporativa
         private static readonly Color ASPHALT = new Color(0.2f, 0.21f, 0.23f);
+        // Llueve: el asfalto y la acera brillan un poco para reflejar farolas y neones
+        private const float WET_ASPHALT_SMOOTHNESS = 0.55f;
+        private const float WET_SIDEWALK_SMOOTHNESS = 0.3f;
         private static readonly Color LANE_MARK = new Color(0.92f, 0.9f, 0.8f);
         private static readonly Color SIDEWALK = new Color(0.68f, 0.68f, 0.66f);
         private static readonly Color GRASS = new Color(0.36f, 0.62f, 0.27f);
@@ -134,6 +137,9 @@ namespace Grimorio.EditorTools
             BootstrapSceneBuilder.SetupCamera(motor, cameraConfig);
             BootstrapSceneBuilder.CreateDebugOverlay(motor);
 
+            // Pasada 4: noche, lluvia y posprocesado
+            CityAtmosphere.Apply(motor.transform);
+
             EditorSceneManager.SaveScene(scene, SCENE_PATH);
             AssetDatabase.SaveAssets();
             Debug.Log($"Grimorio: ciudad guardada en {SCENE_PATH} ({CityWidth} × {CityDepth} m).");
@@ -146,7 +152,7 @@ namespace Grimorio.EditorTools
             streets.SetParent(city);
 
             GameObject asphalt = CreateBox("Asphalt", streets, new Vector3(0f, -0.1f, 0f),
-                new Vector3(CityWidth, 0.2f, CityDepth), FlatMaterials.Get("City_Asphalt", ASPHALT));
+                new Vector3(CityWidth, 0.2f, CityDepth), FlatMaterials.Get("City_Asphalt", ASPHALT, WET_ASPHALT_SMOOTHNESS));
             asphalt.isStatic = true;
 
             Material laneMaterial = FlatMaterials.Get("City_LaneMark", LANE_MARK);
@@ -190,7 +196,7 @@ namespace Grimorio.EditorTools
             block.position = center;
 
             CreateBox("Sidewalk", block, new Vector3(center.x, SIDEWALK_HEIGHT / 2f, center.z),
-                new Vector3(BLOCK_SIZE, SIDEWALK_HEIGHT, BLOCK_SIZE), FlatMaterials.Get("City_Sidewalk", SIDEWALK));
+                new Vector3(BLOCK_SIZE, SIDEWALK_HEIGHT, BLOCK_SIZE), FlatMaterials.Get("City_Sidewalk", SIDEWALK, WET_SIDEWALK_SMOOTHNESS));
 
             if (index == TOWER_BLOCK)
             {

@@ -12,7 +12,9 @@ namespace Grimorio.EditorTools
         private const float LAMP_HEIGHT = 5.5f;
         private const float LAMP_ARM_LENGTH = 1.6f;
         private const float LAMP_LIGHT_RANGE = 14f;
-        private const float LAMP_LIGHT_INTENSITY = 2.5f;
+        // El proyecto usa intensidad lineal (cae con el cuadrado de la distancia): a 5.3 m de altura,
+        // 30 deja el suelo bajo la farola bien iluminado y a ~10 m ya en penumbra
+        private const float LAMP_LIGHT_INTENSITY = 30f;
         private static readonly Color LAMP_POLE = new Color(0.22f, 0.23f, 0.25f);
         private static readonly Color LAMP_LIGHT = new Color(1f, 0.82f, 0.58f);
         private const float LAMP_HEAD_EMISSION = 3f;
