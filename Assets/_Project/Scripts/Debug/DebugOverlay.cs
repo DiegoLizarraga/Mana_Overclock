@@ -12,13 +12,16 @@ namespace Grimorio
         // Maquetación del panel (no son números de diseño del juego)
         private const int FONT_SIZE = 18;
         private const float MARGIN = 10f;
-        private const float PANEL_WIDTH = 280f;
+        private const float PANEL_WIDTH = 320f;
         private const float PANEL_HEIGHT = 150f;
+        private const float EXTRA_LINE_HEIGHT = 30f;
 
         // Por debajo de esta velocidad (m/s) se muestra "quieto"
         private const float MOVING_THRESHOLD = 0.05f;
 
         [SerializeField] private PlayerMotor _motor;
+        [Tooltip("Opcional: si se asigna, muestra visibilidad y luz recibida")]
+        [SerializeField] private PlayerVisibility _visibility;
         [SerializeField] private bool _visibleOnStart = true;
 
         private bool _visible;
@@ -64,7 +67,8 @@ namespace Grimorio
                 _labelStyle = new GUIStyle(GUI.skin.label) { fontSize = FONT_SIZE };
             }
 
-            Rect panel = new Rect(MARGIN, MARGIN, PANEL_WIDTH, PANEL_HEIGHT);
+            float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 2f : 0f);
+            Rect panel = new Rect(MARGIN, MARGIN, PANEL_WIDTH, height);
             GUI.Box(panel, GUIContent.none);
 
             GUILayout.BeginArea(new Rect(panel.x + MARGIN, panel.y + MARGIN / 2f,
@@ -74,7 +78,22 @@ namespace Grimorio
             GUILayout.Label($"Movimiento: {GetMovementLabel()}", _labelStyle);
             GUILayout.Label($"Postura: {(_motor.IsCrouching ? "agachado" : "de pie")}", _labelStyle);
             GUILayout.Label($"En el suelo: {(_motor.IsGrounded ? "sí" : "no")}", _labelStyle);
+            if (_visibility != null)
+            {
+                GUILayout.Label($"Visibilidad: {_visibility.Visibility:0} / 100", _labelStyle);
+                GUILayout.Label($"Luz: {_visibility.LightLevel:0.00} ({GetBandLabel(_visibility.Band)})", _labelStyle);
+            }
             GUILayout.EndArea();
+        }
+
+        private static string GetBandLabel(LightBand band)
+        {
+            return band switch
+            {
+                LightBand.Lit => "iluminado",
+                LightBand.Dim => "penumbra",
+                _ => "oscuridad",
+            };
         }
 
         private string GetMovementLabel()

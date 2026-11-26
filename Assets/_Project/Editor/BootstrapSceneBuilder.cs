@@ -208,6 +208,11 @@ namespace Grimorio.EditorTools
             SetReference(motor, "_input", input);
             SetReference(motor, "_body", body);
 
+            // M2: cuánto te ve el mundo (luz × postura × movimiento)
+            PlayerVisibility visibility = player.AddComponent<PlayerVisibility>();
+            SetReference(visibility, "_config", config);
+            SetReference(visibility, "_motor", motor);
+
             return motor;
         }
 
@@ -287,6 +292,7 @@ namespace Grimorio.EditorTools
             GameObject overlayObject = new GameObject("DebugOverlay");
             DebugOverlay overlay = overlayObject.AddComponent<DebugOverlay>();
             SetReference(overlay, "_motor", motor);
+            SetReference(overlay, "_visibility", motor.GetComponent<PlayerVisibility>());
         }
 
         // Asigna un campo [SerializeField] private como lo haría el inspector

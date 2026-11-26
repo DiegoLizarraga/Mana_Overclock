@@ -232,7 +232,24 @@ visibilidad = luz_recibida × factor_postura × factor_movimiento × factor_dist
 | De pie | 1.0 |
 | Agachado | 0.45 |
 | Quieto | 0.8 |
+| Andando | 1.0 |
 | Corriendo | 1.4 |
+
+**Cómo se mide la luz recibida** (0–1, añadido el 26/11/2026 para M2; valores en `PlayerConfig`)
+
+- Se mide a la altura del pecho (1 m sobre los pies).
+- Cada luz puntual o focal suma su iluminación: intensidad ÷ distancia², con el mismo desvanecimiento hasta su alcance que usa URP. Solo cuenta si hay **línea de vista** entre la luz y el jugador: una pared te tapa de una farola.
+- La luna suma su intensidad × 0.5, solo si no tienes nada encima.
+- Las ventanas encendidas y los neones son emisivos: se ven, pero **no iluminan** al jugador.
+- Una iluminación de 1.0 o más es luz plena (luz recibida = 1).
+
+| Banda | Luz recibida | Alcance de visión enemigo (6.1) |
+|---|---|---|
+| **Iluminado** | ≥ 0.5 | 16 m |
+| **Penumbra** | ≥ 0.15 | 9 m |
+| **Oscuridad** | < 0.15 | 3 m |
+
+La visibilidad final se limita a 0–100. El factor de distancia no forma parte de la visibilidad del jugador: lo aplica cada enemigo al mirarte (iteración 3 de M2).
 
 - Farolas, neones, pantallas y focos son **apagables**: con Tinieblas, con Arco o cortando su fuente de energía.
 - **La oscuridad total no es invulnerabilidad**: a 3 m te ven igual. Evita el "modo dios" de apagarlo todo.

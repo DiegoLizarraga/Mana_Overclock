@@ -41,6 +41,37 @@ namespace Grimorio
         [Tooltip("Velocidad vertical (m/s) mientras pisa suelo, para que no rebote al bajar rampas")]
         [SerializeField] private float _groundedVerticalSpeed = -2f;
 
+        [Header("Visibilidad (GDD 6.2)")]
+        [SerializeField, Min(0f)] private float _standingVisibility = 1f;
+        [SerializeField, Min(0f)] private float _crouchVisibility = 0.45f;
+        [SerializeField, Min(0f)] private float _stillVisibility = 0.8f;
+        [SerializeField, Min(0f)] private float _walkVisibility = 1f;
+        [SerializeField, Min(0f)] private float _runVisibility = 1.4f;
+        [Tooltip("Iluminación (intensidad / distancia²) que cuenta como luz plena")]
+        [SerializeField, Min(0.01f)] private float _fullLightIlluminance = 1f;
+        [Tooltip("Peso de la luna (luz direccional) en la luz recibida")]
+        [SerializeField, Min(0f)] private float _moonlightWeight = 0.5f;
+        [Tooltip("Luz recibida a partir de la cual estás 'iluminado'")]
+        [SerializeField, Range(0f, 1f)] private float _litThreshold = 0.5f;
+        [Tooltip("Luz recibida a partir de la cual estás en 'penumbra'")]
+        [SerializeField, Range(0f, 1f)] private float _dimThreshold = 0.15f;
+        [Tooltip("Altura (m) sobre los pies a la que se mide la luz")]
+        [SerializeField, Min(0f)] private float _lightSampleHeight = 1f;
+        [Tooltip("Segundos entre mediciones de visibilidad")]
+        [SerializeField, Min(0.02f)] private float _visibilityInterval = 0.1f;
+
+        public float StandingVisibility => _standingVisibility;
+        public float CrouchVisibility => _crouchVisibility;
+        public float StillVisibility => _stillVisibility;
+        public float WalkVisibility => _walkVisibility;
+        public float RunVisibility => _runVisibility;
+        public float FullLightIlluminance => _fullLightIlluminance;
+        public float MoonlightWeight => _moonlightWeight;
+        public float LitThreshold => _litThreshold;
+        public float DimThreshold => _dimThreshold;
+        public float LightSampleHeight => _lightSampleHeight;
+        public float VisibilityInterval => _visibilityInterval;
+
         public ControlScheme ControlScheme => _controlScheme;
         public float TurnSpeed => _turnSpeed;
         public float BackwardSpeedFactor => _backwardSpeedFactor;
