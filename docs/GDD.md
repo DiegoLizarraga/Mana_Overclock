@@ -409,6 +409,19 @@ Cada arquetipo existe para **enseñar un hechizo** y para **amenazar de una form
 
 **Rutinas:** cada autómata tiene una ruta de 3–6 puntos con pausas de 2–5 s. Las rutinas son públicas: el jugador puede aprenderlas observando. La segunda vez que juegas, eres más rápido porque *tú* sabes más.
 
+**Movimiento de los autómatas** (`EnemyStats`; valores iniciales del Androide de seguridad, añadidos el 26/11/2026 para M2)
+
+| Parámetro | Valor | Por qué |
+|---|---|---|
+| Velocidad de patrulla | 1.6 m/s | La mitad que tú andando: puedes seguirle y adelantarle sin correr |
+| Velocidad de persecución | 4.5 m/s | Más que tú andando (3.2) y menos que corriendo (6.0): correr te salva, pero hace ruido |
+| Giro | 360 °/s | Se gira rápido, para que su cono de visión cambie de forma legible |
+| Aceleración | 8 m/s² | Arranca y frena sin deslizar |
+| Distancia para dar por alcanzado un punto | 0.3 m | |
+| Pausa en cada punto | 2–5 s, al azar en cada parada | |
+
+Las rutas son puntos colocados en la escena (`PatrolRoute`); los números viven en `EnemyStats`.
+
 ---
 
 ## 9. Progresión

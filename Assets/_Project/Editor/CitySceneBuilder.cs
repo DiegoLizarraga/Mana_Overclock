@@ -132,6 +132,9 @@ namespace Grimorio.EditorTools
             CityProps.AddCrosswalks(city, intersections, STREET_WIDTH, CityWidth / 2f);
             CityProps.AddStreetLights(city, intersections, STREET_WIDTH, SIDEWALK_HEIGHT);
 
+            // M2: NavMesh horneado con toda la ciudad ya montada, y los autómatas con sus rutas
+            CityEnemies.Build(city);
+
             // El jugador aparece en el cruce central (0, 0), mirando hacia la torre
             PlayerMotor motor = BootstrapSceneBuilder.CreatePlayer(config);
             BootstrapSceneBuilder.SetupCamera(motor, cameraConfig);

@@ -24,9 +24,11 @@ Desde el 25/11/2026 el agente **controla el editor abierto con el Unity CLI** (p
 | .NET disponible | 10.0.301 (solo valida sintaxis, no compila contra Unity) |
 | Proyecto Unity | `C:\Users\DiegoB)\Documents\Grimorio` (plantilla Universal 3D) |
 | Git | Rama `main`, remoto https://github.com/DiegoLizarraga/Mana_Overclock (push solo cuando el usuario lo pida). Commits **sin coautor de Claude** |
-| Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay` · editor: `BootstrapSceneBuilder`, `CitySceneBuilder`, `FlatMaterials`. Escenas: `Bootstrap` (pruebas) y `Ciudad` (El Recinto) |
+| Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `ControlScheme`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay`, `RainController`, `EnemyStats`, `PatrolRoute`, `EnemyBrain` · editor: `BootstrapSceneBuilder`, `CitySceneBuilder` (+ `CityFacades`, `CityProps`, `CityAtmosphere`, `TowerInterior`, `CityEnemies`), `FlatMaterials`, `BoxBatch`. Escenas: `Bootstrap` (pruebas) y `Ciudad` (El Recinto) |
+| Paquete añadido | AI Navigation 2.0.17 (`com.unity.ai.navigation`): NavMeshSurface para hornear el NavMesh de la ciudad (26/11/2026) |
 | Documento actual | **GDD v0.4 aprobado (25/11/2026)**: fusión con "Arcanista urbano". Ciudad de neón, autómatas de Vértice, magia contra máquina, protagonista adolescente con capucha gris, estilo low-poly |
-| Siguiente tarea | M2 (percepción): acordar el orden de iteraciones con el usuario antes de programar |
+| Siguiente tarea | M2, iteración 2: visibilidad del jugador (luz × postura × movimiento, 0–100) |
+| Orden de M2 (aprobado 26/11/2026) | 1) patrulla ✅ · 2) visibilidad del jugador · 3) visión con gizmos (10 Hz) · 4) detección y estados con persecución · 5) oído y `NoiseSystem` · 6) ajuste y cierre |
 
 **Actualizar esta tabla al cerrar cada hito.**
 

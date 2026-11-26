@@ -1,0 +1,129 @@
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Grimorio.EditorTools
+{
+    // M2: NavMesh de la ciudad y autómatas con su ruta de patrulla.
+    // El NavMesh se hornea con los colliders de la ciudad (aceras, calles, interiores de la torre)
+    // y se guarda como asset junto a la escena.
+    public static class CityEnemies
+    {
+        private const string NAVMESH_FOLDER = "Assets/_Project/Scenes/Ciudad";
+        private const string NAVMESH_PATH = NAVMESH_FOLDER + "/NavMesh-Ciudad.asset";
+        private const string SECURITY_STATS_PATH = "Assets/_Project/Data/EnemyStats_Security.asset";
+
+        // Cuerpo del Androide de seguridad provisional (cubos, GDD 13: "cápsulas con un visor")
+        private const float ANDROID_HEIGHT = 1.9f;
+        private const float ANDROID_RADIUS = 0.35f;
+        private static readonly Color ANDROID_SHELL = new Color(0.82f, 0.84f, 0.88f);
+        private static readonly Color ANDROID_JOINTS = new Color(0.18f, 0.19f, 0.22f);
+        private static readonly Color ANDROID_VISOR = new Color(0.25f, 0.9f, 1f);
+        private const float ANDROID_VISOR_EMISSION = 2f;
+
+        // Primera ruta: rodea la manzana del parque junto al cruce de inicio, por dentro del bordillo
+        private static readonly Vector3[] PARK_ROUTE =
+        {
+            new Vector3(-7f, 0.15f, -7f),
+            new Vector3(-33f, 0.15f, -7f),
+            new Vector3(-33f, 0.15f, -33f),
+            new Vector3(-7f, 0.15f, -33f),
+        };
+
+        public static void Build(Transform city)
+        {
+            BakeNavMesh(city);
+
+            EnemyStats stats = BootstrapSceneBuilder.GetOrCreateAsset<EnemyStats>(SECURITY_STATS_PATH);
+            PatrolRoute route = CreateRoute("PatrolRoute_Park", PARK_ROUTE);
+            CreateSecurityAndroid("Android_Security", route, stats);
+        }
+
+        private static void BakeNavMesh(Transform city)
+        {
+            NavMeshSurface surface = city.gameObject.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = 1;   // capa Default
+            surface.BuildNavMesh();
+
+            // Guarda el NavMesh horneado como asset para que la escena lo conserve
+            BootstrapSceneBuilder.EnsureFolder("Assets/_Project/Scenes", "Ciudad");
+            if (AssetDatabase.LoadAssetAtPath<NavMeshData>(NAVMESH_PATH) != null)
+            {
+                AssetDatabase.DeleteAsset(NAVMESH_PATH);
+            }
+            AssetDatabase.CreateAsset(surface.navMeshData, NAVMESH_PATH);
+        }
+
+        private static PatrolRoute CreateRoute(string name, Vector3[] points)
+        {
+            GameObject routeObject = new GameObject(name);
+            PatrolRoute route = routeObject.AddComponent<PatrolRoute>();
+            for (int i = 0; i < points.Length; i++)
+            {
+                GameObject point = new GameObject($"Point_{i}");
+                point.transform.SetParent(routeObject.transform);
+                point.transform.position = points[i];
+            }
+            return route;
+        }
+
+        private static void CreateSecurityAndroid(string name, PatrolRoute route, EnemyStats stats)
+        {
+            GameObject android = new GameObject(name);
+            android.transform.position = route.GetPoint(0);
+
+            NavMeshAgent agent = android.AddComponent<NavMeshAgent>();
+            agent.radius = ANDROID_RADIUS;
+            agent.height = ANDROID_HEIGHT;
+            agent.baseOffset = 0f;
+
+            CapsuleCollider body = android.AddComponent<CapsuleCollider>();
+            body.height = ANDROID_HEIGHT;
+            body.radius = ANDROID_RADIUS;
+            body.center = new Vector3(0f, ANDROID_HEIGHT / 2f, 0f);
+
+            EnemyBrain brain = android.AddComponent<EnemyBrain>();
+            SetReference(brain, "_stats", stats);
+            SetReference(brain, "_route", route);
+
+            BuildAndroidBody(android.transform);
+        }
+
+        // Cuerpo blanco de robot asistente con articulaciones oscuras y visor cian al frente (+Z)
+        private static void BuildAndroidBody(Transform android)
+        {
+            Material shell = FlatMaterials.Get("Enemy_Shell", ANDROID_SHELL);
+            Material joints = FlatMaterials.Get("Enemy_Joints", ANDROID_JOINTS);
+            Material visor = FlatMaterials.GetEmissive("Enemy_Visor", ANDROID_VISOR, ANDROID_VISOR_EMISSION);
+
+            Part(android, "LegL", new Vector3(-0.11f, 0.42f, 0f), new Vector3(0.15f, 0.84f, 0.18f), joints);
+            Part(android, "LegR", new Vector3(0.11f, 0.42f, 0f), new Vector3(0.15f, 0.84f, 0.18f), joints);
+            Part(android, "Torso", new Vector3(0f, 1.15f, 0f), new Vector3(0.5f, 0.62f, 0.3f), shell);
+            Part(android, "ArmL", new Vector3(-0.33f, 1.12f, 0f), new Vector3(0.12f, 0.6f, 0.14f), joints);
+            Part(android, "ArmR", new Vector3(0.33f, 1.12f, 0f), new Vector3(0.12f, 0.6f, 0.14f), joints);
+            Part(android, "Head", new Vector3(0f, 1.66f, 0f), new Vector3(0.3f, 0.3f, 0.3f), shell);
+            Part(android, "Visor", new Vector3(0f, 1.68f, 0.155f), new Vector3(0.24f, 0.08f, 0.02f), visor);
+        }
+
+        private static void Part(Transform parent, string name, Vector3 localPosition, Vector3 size, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = size;
+            part.GetComponent<MeshRenderer>().sharedMaterial = material;
+            BootstrapSceneBuilder.RemoveCollider(part);
+        }
+
+        private static void SetReference(Object target, string field, Object value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            serialized.FindProperty(field).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}
