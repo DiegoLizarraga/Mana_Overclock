@@ -60,6 +60,21 @@ namespace Grimorio
         [Tooltip("Segundos entre mediciones de visibilidad")]
         [SerializeField, Min(0.02f)] private float _visibilityInterval = 0.1f;
 
+        [Header("Ruido de pasos (GDD 6.1 y 6.3)")]
+        [Tooltip("Metros recorridos entre un paso y el siguiente")]
+        [SerializeField, Min(0.1f)] private float _stepDistance = 0.8f;
+        [Tooltip("Radio (m) del ruido de cada paso andando")]
+        [SerializeField, Min(0f)] private float _walkNoiseRadius = 2f;
+        [Tooltip("Radio (m) del ruido de cada paso corriendo")]
+        [SerializeField, Min(0f)] private float _runNoiseRadius = 8f;
+        [Tooltip("Radio (m) del ruido de cada paso agachado")]
+        [SerializeField, Min(0f)] private float _crouchNoiseRadius = 0.5f;
+
+        public float StepDistance => _stepDistance;
+        public float WalkNoiseRadius => _walkNoiseRadius;
+        public float RunNoiseRadius => _runNoiseRadius;
+        public float CrouchNoiseRadius => _crouchNoiseRadius;
+
         public float StandingVisibility => _standingVisibility;
         public float CrouchVisibility => _crouchVisibility;
         public float StillVisibility => _stillVisibility;

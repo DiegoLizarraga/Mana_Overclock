@@ -80,6 +80,18 @@ namespace Grimorio
         public float SearchPause => _searchPause;
         public float CatchDistance => _catchDistance;
 
+        [Header("Oído (GDD 6.1 y 6.3)")]
+        [Tooltip("Multiplicador del radio de los ruidos que le llegan (sordo 0.5, bueno 1.25)")]
+        [SerializeField, Min(0f)] private float _hearingMultiplier = 1f;
+        [Tooltip("Cuánto deja pasar cada muro entre el ruido y el oyente")]
+        [SerializeField, Range(0f, 1f)] private float _wallAttenuation = 0.5f;
+        [Tooltip("Diferencia de altura (m) a partir de la cual el ruido es de otra planta y no se oye")]
+        [SerializeField, Min(0f)] private float _maxHearingHeightDifference = 2.5f;
+
+        public float HearingMultiplier => _hearingMultiplier;
+        public float WallAttenuation => _wallAttenuation;
+        public float MaxHearingHeightDifference => _maxHearingHeightDifference;
+
         public float VisionAngle => _visionAngle;
         public float VisionMultiplier => _visionMultiplier;
         public float EyeHeight => _eyeHeight;

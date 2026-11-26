@@ -220,6 +220,13 @@ Comprobación con la tabla: de pie, iluminado y andando cerca (visibilidad 90–
 
 Las paredes reducen el radio un 50% por cada muro entre el origen y el oyente. El ruido no atraviesa el suelo.
 
+**Cómo se aplica** (añadido el 26/11/2026 para M2, iteración 5):
+
+- **Pasos:** cada 0.8 m recorridos el jugador emite un ruido con el radio de su forma de moverse (andar, correr o agachado). Correr da más pasos por segundo y cada uno llega 4 veces más lejos. Valores en `PlayerConfig`.
+- **Oído del autómata:** radio efectivo = radio del ruido × su oído (normal 1, sordo 0.5, bueno 1.25) × 0.5 por cada muro entre los dos. Lo oye si está dentro de ese radio. Valores en `EnemyStats`.
+- **"No atraviesa el suelo":** no se oye nada con más de 2.5 m de diferencia de altura (otra planta).
+- **Reacción:** al oír algo pasa a **Sospecha** (como mínimo) y va al punto exacto del ruido. Si ya te persigue sin verte, el ruido actualiza dónde cree que estás.
+
 **Estados**
 
 `Patrulla → Sospecha → Alerta → Búsqueda → Patrulla`

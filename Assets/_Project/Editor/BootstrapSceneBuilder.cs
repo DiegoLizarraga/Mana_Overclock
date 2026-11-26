@@ -213,6 +213,11 @@ namespace Grimorio.EditorTools
             SetReference(visibility, "_config", config);
             SetReference(visibility, "_motor", motor);
 
+            // M2: los pasos hacen ruido
+            PlayerFootsteps footsteps = player.AddComponent<PlayerFootsteps>();
+            SetReference(footsteps, "_config", config);
+            SetReference(footsteps, "_motor", motor);
+
             return motor;
         }
 

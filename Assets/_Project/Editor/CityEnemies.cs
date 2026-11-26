@@ -113,6 +113,11 @@ namespace Grimorio.EditorTools
             SetReference(brain, "_meter", meter);
             CreateDetectionArc(android.transform, meter, brain);
 
+            // M2 iteración 5: oídos
+            HearingSensor hearing = android.AddComponent<HearingSensor>();
+            SetReference(hearing, "_stats", stats);
+            SetReference(brain, "_hearing", hearing);
+
             BuildAndroidBody(android.transform);
         }
 
@@ -162,6 +167,11 @@ namespace Grimorio.EditorTools
             {
                 SetReference(overlay, "_perception", manager);
             }
+
+            // Círculos con el radio de cada ruido (depuración, F1)
+            GameObject rings = new GameObject("NoiseRings");
+            NoiseRingView ringView = rings.AddComponent<NoiseRingView>();
+            SetReference(ringView, "_lineMaterial", FlatMaterials.GetVertexColor("Debug_NoiseRing"));
         }
 
         // Cuerpo blanco de robot asistente con articulaciones oscuras y visor cian al frente (+Z)

@@ -26,8 +26,12 @@ namespace Grimorio
         [SerializeField] private PatrolRoute _route;
         [SerializeField] private VisionSensor _vision;
         [SerializeField] private DetectionMeter _meter;
+        [Tooltip("Opcional: si se asigna, reacciona a los ruidos que oye")]
+        [SerializeField] private HearingSensor _hearing;
 
         private NavMeshAgent _agent;
+        // Último sitio donde te vio o te oyó: a donde va al sospechar y alrededor de donde busca
+        private Vector3 _interestPoint;
         private int _routeIndex;
         private float _waitUntil;
         private bool _isWaiting;
@@ -56,13 +60,71 @@ namespace Grimorio
             _agent.autoBraking = true;
         }
 
+        private void OnEnable()
+        {
+            if (_hearing != null)
+            {
+                _hearing.OnHeard += HandleHeard;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_hearing != null)
+            {
+                _hearing.OnHeard -= HandleHeard;
+            }
+        }
+
         private void Start()
         {
             Enter(State.Patrol);
         }
 
+        // Oír algo lo pone como mínimo en Sospecha y lo manda al punto exacto del ruido (GDD 6.3)
+        private void HandleHeard(NoiseEvent noise)
+        {
+            if (_vision.CanSeePlayer)
+            {
+                return;   // si te está viendo, la vista manda
+            }
+
+            _interestPoint = noise.Position;
+
+            switch (CurrentState)
+            {
+                case State.Patrol:
+                    _meter.Raise(_stats.SuspicionThreshold);
+                    Enter(State.Suspicious);
+                    break;
+
+                case State.Suspicious:
+                    _meter.Raise(_stats.SuspicionThreshold);
+                    _isWaiting = false;
+                    MoveTo(_interestPoint, true);
+                    break;
+
+                case State.Search:
+                    _meter.Raise(_stats.SuspicionThreshold);
+                    Enter(State.Suspicious);
+                    break;
+
+                case State.Alert:
+                    // Te persigue sin verte: el ruido le dice dónde estás ahora
+                    _lostSightAt = Time.time;
+                    _agent.stoppingDistance = 0f;
+                    MoveTo(_interestPoint, true);
+                    break;
+            }
+        }
+
         private void Update()
         {
+            if (_vision.CanSeePlayer)
+            {
+                _interestPoint = _vision.LastSeenPosition;
+            }
+
             float detection = _meter.Value;
 
             switch (CurrentState)
@@ -106,20 +168,20 @@ namespace Grimorio
 
                 case State.Suspicious:
                     _agent.speed = _stats.PatrolSpeed;
-                    MoveTo(_vision.LastSeenPosition, true);
+                    MoveTo(_interestPoint, true);
                     break;
 
                 case State.Alert:
                     _agent.speed = _stats.ChaseSpeed;
                     _agent.stoppingDistance = _stats.CatchDistance;
                     _lostSightAt = -1f;
-                    MoveTo(_vision.LastSeenPosition, true);
+                    MoveTo(_interestPoint, true);
                     break;
 
                 case State.Search:
                     _agent.speed = _stats.SearchSpeed;
                     _searchEndsAt = Time.time + _stats.SearchDuration;
-                    _searchCenter = _vision.LastSeenPosition;
+                    _searchCenter = _interestPoint;
                     MoveTo(PickSearchPoint(), true);
                     break;
             }
@@ -151,7 +213,7 @@ namespace Grimorio
             if (_vision.CanSeePlayer)
             {
                 _isWaiting = false;
-                MoveTo(_vision.LastSeenPosition, false);
+                MoveTo(_interestPoint, false);
                 return;
             }
 
@@ -184,7 +246,7 @@ namespace Grimorio
             if (_vision.CanSeePlayer)
             {
                 _lostSightAt = -1f;
-                MoveTo(_vision.LastSeenPosition, false);
+                MoveTo(_interestPoint, false);
                 return;
             }
 
@@ -192,7 +254,7 @@ namespace Grimorio
             {
                 _lostSightAt = Time.time;
                 _agent.stoppingDistance = 0f;
-                MoveTo(_vision.LastSeenPosition, true);
+                MoveTo(_interestPoint, true);
             }
 
             if (HasArrived() || Time.time - _lostSightAt >= _stats.AlertLoseTime)
@@ -212,7 +274,7 @@ namespace Grimorio
 
             if (_vision.CanSeePlayer)
             {
-                _searchCenter = _vision.LastSeenPosition;
+                _searchCenter = _interestPoint;
             }
 
             if (_isWaiting)

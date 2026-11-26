@@ -15,6 +15,8 @@ namespace Grimorio
         private const float PANEL_WIDTH = 600f;
         private const float PANEL_HEIGHT = 150f;
         private const float EXTRA_LINE_HEIGHT = 30f;
+        // Ruidos y oídos de hace menos de esto se muestran como "recientes"
+        private const float RECENT_SECONDS = 1f;
 
         // Por debajo de esta velocidad (m/s) se muestra "quieto"
         private const float MOVING_THRESHOLD = 0.05f;
@@ -70,7 +72,7 @@ namespace Grimorio
             }
 
             int sensorLines = _perception != null ? _perception.Sensors.Count : 0;
-            float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 2f : 0f)
+            float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 3f : 0f)
                            + sensorLines * EXTRA_LINE_HEIGHT;
             Rect panel = new Rect(MARGIN, MARGIN, PANEL_WIDTH, height);
             GUI.Box(panel, GUIContent.none);
@@ -86,6 +88,10 @@ namespace Grimorio
             {
                 GUILayout.Label($"Visibilidad: {_visibility.Visibility:0} / 100", _labelStyle);
                 GUILayout.Label($"Luz: {_visibility.LightLevel:0.00} ({GetBandLabel(_visibility.Band)})", _labelStyle);
+                PlayerFootsteps steps = _motor.GetComponent<PlayerFootsteps>();
+                string stepNoise = steps != null && Time.time - steps.LastStepTime < RECENT_SECONDS
+                    ? $"{steps.LastStepRadius:0.0} m" : "silencio";
+                GUILayout.Label($"Ruido de pasos: {stepNoise}", _labelStyle);
             }
             if (_perception != null)
             {
@@ -96,7 +102,10 @@ namespace Grimorio
                     DetectionMeter meter = sensor.GetComponent<DetectionMeter>();
                     string state = brain != null ? GetStateLabel(brain.CurrentState) : "-";
                     string detection = meter != null ? $"{meter.Value:0}" : "-";
-                    GUILayout.Label($"{sensor.name}: {state} · {detection}/100 · {sees} ({sensor.DistanceToPlayer:0}/{sensor.CurrentRange:0} m)", _labelStyle);
+                    HearingSensor hearing = sensor.GetComponent<HearingSensor>();
+                    string heard = hearing != null && hearing.LastHeardTime >= 0f && Time.time - hearing.LastHeardTime < RECENT_SECONDS
+                        ? " · TE OYE" : "";
+                    GUILayout.Label($"{sensor.name}: {state} · {detection}/100 · {sees}{heard} ({sensor.DistanceToPlayer:0}/{sensor.CurrentRange:0} m)", _labelStyle);
                 }
             }
             GUILayout.EndArea();
