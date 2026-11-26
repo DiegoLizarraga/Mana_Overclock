@@ -12,6 +12,7 @@ namespace Grimorio
         [SerializeField] private PlayerVisibility _player;
 
         private readonly List<VisionSensor> _sensors = new List<VisionSensor>();
+        private readonly List<DetectionMeter> _meters = new List<DetectionMeter>();   // mismo índice que _sensors
         private float _nextTick;
 
         public IReadOnlyList<VisionSensor> Sensors => _sensors;
@@ -40,12 +41,18 @@ namespace Grimorio
             if (sensor != null && !_sensors.Contains(sensor))
             {
                 _sensors.Add(sensor);
+                _meters.Add(sensor.GetComponent<DetectionMeter>());
             }
         }
 
         public void Unregister(VisionSensor sensor)
         {
-            _sensors.Remove(sensor);
+            int index = _sensors.IndexOf(sensor);
+            if (index >= 0)
+            {
+                _sensors.RemoveAt(index);
+                _meters.RemoveAt(index);
+            }
         }
 
         private void Update()
@@ -62,11 +69,20 @@ namespace Grimorio
                 if (sensor == null)
                 {
                     _sensors.RemoveAt(i);
+                    _meters.RemoveAt(i);
                     continue;
                 }
-                if (sensor.isActiveAndEnabled)
+                if (!sensor.isActiveAndEnabled)
                 {
-                    sensor.Tick(_player);
+                    continue;
+                }
+
+                // Primero mira, después actualiza cuánto te ha detectado
+                sensor.Tick(_player);
+                DetectionMeter meter = _meters[i];
+                if (meter != null && meter.isActiveAndEnabled)
+                {
+                    meter.Tick(sensor, _player, TICK_INTERVAL);
                 }
             }
         }

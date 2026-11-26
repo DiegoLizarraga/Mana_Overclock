@@ -37,6 +37,49 @@ namespace Grimorio
         [Tooltip("Altura (m) de los ojos sobre los pies")]
         [SerializeField, Min(0f)] private float _eyeHeight = 1.68f;
 
+        [Header("Detección (GDD 6.1)")]
+        [Tooltip("Llenado máximo por segundo del medidor (0–100)")]
+        [SerializeField, Min(0f)] private float _maxDetectionRate = 60f;
+        [Tooltip("Parte del llenado que no depende de tu visibilidad: que te vean siempre cuenta algo")]
+        [SerializeField, Range(0f, 1f)] private float _baseDetectionWeight = 0.25f;
+        [Tooltip("Factor de distancia en el límite del alcance (pegado a él vale 1)")]
+        [SerializeField, Range(0f, 1f)] private float _farDistanceFactor = 0.5f;
+        [Tooltip("Lo que baja el medidor por segundo cuando no te ve")]
+        [SerializeField, Min(0f)] private float _detectionDecay = 25f;
+        [SerializeField, Range(0f, 100f)] private float _suspicionThreshold = 35f;
+        [SerializeField, Range(0f, 100f)] private float _alertThreshold = 100f;
+
+        [Header("Estados (GDD 6.1)")]
+        [Tooltip("Segundos mirando alrededor al llegar al punto sospechoso")]
+        [SerializeField, Min(0f)] private float _suspiciousLookTime = 3f;
+        [Tooltip("Grados por segundo que gira mientras mira alrededor")]
+        [SerializeField, Min(0f)] private float _scanTurnSpeed = 90f;
+        [Tooltip("Segundos sin verte en Alerta antes de pasar a Búsqueda")]
+        [SerializeField, Min(0f)] private float _alertLoseTime = 4f;
+        [SerializeField, Min(0f)] private float _searchDuration = 12f;
+        [Tooltip("Radio (m) alrededor del último punto conocido donde busca")]
+        [SerializeField, Min(0f)] private float _searchRadius = 6f;
+        [SerializeField, Min(0f)] private float _searchSpeed = 2.4f;
+        [Tooltip("Segundos parado en cada punto de búsqueda")]
+        [SerializeField, Min(0f)] private float _searchPause = 1f;
+        [Tooltip("En Alerta se detiene a esta distancia (m) del jugador")]
+        [SerializeField, Min(0f)] private float _catchDistance = 1.2f;
+
+        public float MaxDetectionRate => _maxDetectionRate;
+        public float BaseDetectionWeight => _baseDetectionWeight;
+        public float FarDistanceFactor => _farDistanceFactor;
+        public float DetectionDecay => _detectionDecay;
+        public float SuspicionThreshold => _suspicionThreshold;
+        public float AlertThreshold => _alertThreshold;
+        public float SuspiciousLookTime => _suspiciousLookTime;
+        public float ScanTurnSpeed => _scanTurnSpeed;
+        public float AlertLoseTime => _alertLoseTime;
+        public float SearchDuration => _searchDuration;
+        public float SearchRadius => _searchRadius;
+        public float SearchSpeed => _searchSpeed;
+        public float SearchPause => _searchPause;
+        public float CatchDistance => _catchDistance;
+
         public float VisionAngle => _visionAngle;
         public float VisionMultiplier => _visionMultiplier;
         public float EyeHeight => _eyeHeight;

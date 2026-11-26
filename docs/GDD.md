@@ -187,6 +187,16 @@ Cada autómata tiene dos sensores y un medidor. Que sean máquinas no cambia las
 | Agachado en penumbra, lejos | ~12 /s |
 | Fuera del cono o sin línea de vista | −25 /s (se enfría) |
 
+**Fórmula** (añadida el 26/11/2026 para M2, calibrada con la tabla anterior; valores en `EnemyStats`):
+
+```
+mientras te ve:  llenado/s = 60 × (0.25 + 0.75 × visibilidad/100) × factor_distancia
+factor_distancia = 1.0 pegado a él → 0.5 en el límite de su alcance (lineal)
+si no te ve:     −25 /s
+```
+
+Comprobación con la tabla: de pie, iluminado y andando cerca (visibilidad 90–100) da 55–60 /s, detectado en ~1.8 s. Agachado en penumbra lejos (visibilidad ~14, factor 0.6) da ~12 /s. El 0.25 de base hace que **que te vean siempre cuente algo**: estar agachado frena la detección, pero no la anula.
+
 | Umbral | Estado |
 |---|---|
 | 0–34 | **Patrulla** — rutina normal |
@@ -216,6 +226,19 @@ Las paredes reducen el radio un 50% por cada muro entre el origen y el oyente. E
 
 - **Búsqueda** dura 12 s y luego vuelve a patrulla. Es la ventana para escapar.
 - Al volver, la patrulla se reanuda desde el punto más cercano, no desde cero.
+
+**Qué hace en cada estado** (añadido el 26/11/2026 para M2; tiempos y distancias en `EnemyStats`)
+
+| Estado | Comportamiento | Sale a |
+|---|---|---|
+| **Patrulla** | Sigue su ruta (1.6 m/s, pausas de 2–5 s) | Sospecha si la detección llega a 35 |
+| **Sospecha** | Deja la ruta y va andando al último punto donde te vio. Allí mira alrededor 3 s | Alerta si llega a 100 · Patrulla si tras mirar ha bajado de 35 |
+| **Alerta** | Te persigue a 4.5 m/s mientras te ve. Si te pierde, va a tu último punto conocido | Búsqueda al llegar a ese punto o tras 4 s sin verte |
+| **Búsqueda** | Recorre puntos al azar en 6 m alrededor de donde te perdió (2.4 m/s), parándose 1 s en cada uno | Alerta si la detección vuelve a 100 · Patrulla a los 12 s |
+
+- En Alerta se detiene a 1.2 m de ti. **Atraparte** (captura y reinicio) llega en M5.
+- "Avisa a los cercanos" se programa cuando haya más de un autómata (M6).
+- Sobre la cabeza del autómata hay un **indicador de detección**, visible solo cuando es mayor que 0: amarillo al sospechar, rojo en Alerta y naranja en Búsqueda (12).
 
 **Cámaras de seguridad:** son sensores fijos con el mismo cono y medidor, sin oído. No persiguen: al llegar a 100 ponen en Alerta a los autómatas en 15 m.
 

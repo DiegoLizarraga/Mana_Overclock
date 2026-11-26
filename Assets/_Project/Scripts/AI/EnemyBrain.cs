@@ -3,92 +3,269 @@ using UnityEngine.AI;
 
 namespace Grimorio
 {
-    // Máquina de estados de un autómata (GDD 6.1). Decide qué hacer; el NavMeshAgent lo mueve.
-    // M2, iteración 1: solo el estado Patrulla. Sospecha, Alerta y Búsqueda llegan en la iteración 4.
+    // Máquina de estados de un autómata (GDD 6.1): Patrulla → Sospecha → Alerta → Búsqueda → Patrulla.
+    // Decide qué hacer leyendo el medidor de detección y la visión; el NavMeshAgent lo mueve.
+    // No percibe por su cuenta: eso lo hacen VisionSensor y DetectionMeter a 10 Hz.
     [RequireComponent(typeof(NavMeshAgent))]
     public class EnemyBrain : MonoBehaviour
     {
         public enum State
         {
             Patrol,
+            Suspicious,
+            Alert,
+            Search,
         }
+
+        // Solo se vuelve a pedir ruta si el objetivo se ha movido más que esto (m)
+        private const float REPATH_DISTANCE = 0.5f;
+        private const float SEARCH_SAMPLE_DISTANCE = 2f;
+        private const int SEARCH_SAMPLE_TRIES = 6;
 
         [SerializeField] private EnemyStats _stats;
         [SerializeField] private PatrolRoute _route;
+        [SerializeField] private VisionSensor _vision;
+        [SerializeField] private DetectionMeter _meter;
 
         private NavMeshAgent _agent;
         private int _routeIndex;
-        private float _pauseUntil;
-        private bool _isPausing;
+        private float _waitUntil;
+        private bool _isWaiting;
+        private Vector3 _destination;
+        private float _lostSightAt;
+        private float _searchEndsAt;
+        private Vector3 _searchCenter;
 
         public State CurrentState { get; private set; } = State.Patrol;
-        public bool IsPausing => _isPausing;
+        public bool IsPausing => _isWaiting;
         public int RouteIndex => _routeIndex;
 
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
 
-            if (_stats == null || _route == null || _route.Count == 0)
+            if (_stats == null || _route == null || _route.Count == 0 || _vision == null || _meter == null)
             {
-                Debug.LogError($"{nameof(EnemyBrain)}: falta asignar EnemyStats o una PatrolRoute con puntos.", this);
+                Debug.LogError($"{nameof(EnemyBrain)}: faltan EnemyStats, PatrolRoute con puntos, VisionSensor o DetectionMeter.", this);
                 enabled = false;
                 return;
             }
 
-            ApplyStats();
+            _agent.angularSpeed = _stats.AngularSpeed;
+            _agent.acceleration = _stats.Acceleration;
+            _agent.autoBraking = true;
         }
 
         private void Start()
         {
-            _routeIndex = _route.ClosestIndex(transform.position);
-            GoToCurrentPoint();
+            Enter(State.Patrol);
         }
 
         private void Update()
         {
+            float detection = _meter.Value;
+
             switch (CurrentState)
             {
                 case State.Patrol:
+                    if (detection >= _stats.SuspicionThreshold) { Enter(State.Suspicious); return; }
                     UpdatePatrol();
+                    break;
+
+                case State.Suspicious:
+                    if (detection >= _stats.AlertThreshold) { Enter(State.Alert); return; }
+                    UpdateSuspicious(detection);
+                    break;
+
+                case State.Alert:
+                    UpdateAlert();
+                    break;
+
+                case State.Search:
+                    if (detection >= _stats.AlertThreshold) { Enter(State.Alert); return; }
+                    UpdateSearch();
+                    break;
+            }
+        }
+
+        private void Enter(State state)
+        {
+            CurrentState = state;
+            _isWaiting = false;
+            _agent.isStopped = false;
+            _agent.stoppingDistance = 0f;
+
+            switch (state)
+            {
+                case State.Patrol:
+                    // Retoma la ruta desde el punto más cercano, no desde cero (GDD 6.1)
+                    _agent.speed = _stats.PatrolSpeed;
+                    _routeIndex = _route.ClosestIndex(transform.position);
+                    MoveTo(_route.GetPoint(_routeIndex), true);
+                    break;
+
+                case State.Suspicious:
+                    _agent.speed = _stats.PatrolSpeed;
+                    MoveTo(_vision.LastSeenPosition, true);
+                    break;
+
+                case State.Alert:
+                    _agent.speed = _stats.ChaseSpeed;
+                    _agent.stoppingDistance = _stats.CatchDistance;
+                    _lostSightAt = -1f;
+                    MoveTo(_vision.LastSeenPosition, true);
+                    break;
+
+                case State.Search:
+                    _agent.speed = _stats.SearchSpeed;
+                    _searchEndsAt = Time.time + _stats.SearchDuration;
+                    _searchCenter = _vision.LastSeenPosition;
+                    MoveTo(PickSearchPoint(), true);
                     break;
             }
         }
 
         private void UpdatePatrol()
         {
-            if (_isPausing)
+            if (_isWaiting)
             {
-                if (Time.time >= _pauseUntil)
+                if (Time.time >= _waitUntil)
                 {
-                    _isPausing = false;
+                    _isWaiting = false;
                     _routeIndex = (_routeIndex + 1) % _route.Count;
-                    GoToCurrentPoint();
+                    MoveTo(_route.GetPoint(_routeIndex), true);
                 }
                 return;
             }
 
-            if (!_agent.pathPending && _agent.remainingDistance <= _stats.ArrivalDistance)
+            if (HasArrived())
             {
                 // Llega al punto y se para un rato al azar dentro del rango
-                _isPausing = true;
-                _pauseUntil = Time.time + Random.Range(_stats.MinPause, _stats.MaxPause);
+                Wait(Random.Range(_stats.MinPause, _stats.MaxPause));
             }
         }
 
-        private void GoToCurrentPoint()
+        // Va al último punto donde te vio y allí mira alrededor
+        private void UpdateSuspicious(float detection)
         {
-            _agent.speed = _stats.PatrolSpeed;
-            _agent.SetDestination(_route.GetPoint(_routeIndex));
+            if (_vision.CanSeePlayer)
+            {
+                _isWaiting = false;
+                MoveTo(_vision.LastSeenPosition, false);
+                return;
+            }
+
+            if (_isWaiting)
+            {
+                transform.Rotate(0f, _stats.ScanTurnSpeed * Time.deltaTime, 0f);
+                if (Time.time >= _waitUntil)
+                {
+                    if (detection < _stats.SuspicionThreshold)
+                    {
+                        Enter(State.Patrol);
+                    }
+                    else
+                    {
+                        Wait(_stats.SuspiciousLookTime);
+                    }
+                }
+                return;
+            }
+
+            if (HasArrived())
+            {
+                Wait(_stats.SuspiciousLookTime);
+            }
         }
 
-        private void ApplyStats()
+        // Te persigue mientras te ve; si te pierde, va a tu último punto y luego busca
+        private void UpdateAlert()
         {
-            _agent.speed = _stats.PatrolSpeed;
-            _agent.angularSpeed = _stats.AngularSpeed;
-            _agent.acceleration = _stats.Acceleration;
-            _agent.stoppingDistance = 0f;   // la llegada la decide ArrivalDistance
-            _agent.autoBraking = true;
+            if (_vision.CanSeePlayer)
+            {
+                _lostSightAt = -1f;
+                MoveTo(_vision.LastSeenPosition, false);
+                return;
+            }
+
+            if (_lostSightAt < 0f)
+            {
+                _lostSightAt = Time.time;
+                _agent.stoppingDistance = 0f;
+                MoveTo(_vision.LastSeenPosition, true);
+            }
+
+            if (HasArrived() || Time.time - _lostSightAt >= _stats.AlertLoseTime)
+            {
+                Enter(State.Search);
+            }
+        }
+
+        // Recorre puntos al azar alrededor de donde te perdió hasta que se acaba el tiempo
+        private void UpdateSearch()
+        {
+            if (Time.time >= _searchEndsAt)
+            {
+                Enter(State.Patrol);
+                return;
+            }
+
+            if (_vision.CanSeePlayer)
+            {
+                _searchCenter = _vision.LastSeenPosition;
+            }
+
+            if (_isWaiting)
+            {
+                if (Time.time >= _waitUntil)
+                {
+                    _isWaiting = false;
+                    MoveTo(PickSearchPoint(), true);
+                }
+                return;
+            }
+
+            if (HasArrived())
+            {
+                Wait(_stats.SearchPause);
+            }
+        }
+
+        private Vector3 PickSearchPoint()
+        {
+            for (int i = 0; i < SEARCH_SAMPLE_TRIES; i++)
+            {
+                Vector2 offset = Random.insideUnitCircle * _stats.SearchRadius;
+                Vector3 candidate = _searchCenter + new Vector3(offset.x, 0f, offset.y);
+                if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, SEARCH_SAMPLE_DISTANCE, NavMesh.AllAreas))
+                {
+                    return hit.position;
+                }
+            }
+            return _searchCenter;
+        }
+
+        private void Wait(float seconds)
+        {
+            _isWaiting = true;
+            _waitUntil = Time.time + seconds;
+        }
+
+        // Pide ruta solo si el destino cambia de verdad (force para cambios de estado)
+        private void MoveTo(Vector3 destination, bool force)
+        {
+            if (!force && (destination - _destination).sqrMagnitude < REPATH_DISTANCE * REPATH_DISTANCE)
+            {
+                return;
+            }
+            _destination = destination;
+            _agent.SetDestination(destination);
+        }
+
+        private bool HasArrived()
+        {
+            return !_agent.pathPending &&
+                   _agent.remainingDistance <= Mathf.Max(_stats.ArrivalDistance, _agent.stoppingDistance + 0.05f);
         }
     }
 }

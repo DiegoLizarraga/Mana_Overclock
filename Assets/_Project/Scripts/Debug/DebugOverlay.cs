@@ -12,7 +12,7 @@ namespace Grimorio
         // Maquetación del panel (no son números de diseño del juego)
         private const int FONT_SIZE = 18;
         private const float MARGIN = 10f;
-        private const float PANEL_WIDTH = 440f;
+        private const float PANEL_WIDTH = 600f;
         private const float PANEL_HEIGHT = 150f;
         private const float EXTRA_LINE_HEIGHT = 30f;
 
@@ -92,10 +92,25 @@ namespace Grimorio
                 foreach (VisionSensor sensor in _perception.Sensors)
                 {
                     string sees = sensor.CanSeePlayer ? "TE VE" : "no te ve";
-                    GUILayout.Label($"{sensor.name}: {sees} ({sensor.DistanceToPlayer:0} m / {sensor.CurrentRange:0} m)", _labelStyle);
+                    EnemyBrain brain = sensor.GetComponent<EnemyBrain>();
+                    DetectionMeter meter = sensor.GetComponent<DetectionMeter>();
+                    string state = brain != null ? GetStateLabel(brain.CurrentState) : "-";
+                    string detection = meter != null ? $"{meter.Value:0}" : "-";
+                    GUILayout.Label($"{sensor.name}: {state} · {detection}/100 · {sees} ({sensor.DistanceToPlayer:0}/{sensor.CurrentRange:0} m)", _labelStyle);
                 }
             }
             GUILayout.EndArea();
+        }
+
+        private static string GetStateLabel(EnemyBrain.State state)
+        {
+            return state switch
+            {
+                EnemyBrain.State.Suspicious => "SOSPECHA",
+                EnemyBrain.State.Alert => "ALERTA",
+                EnemyBrain.State.Search => "BÚSQUEDA",
+                _ => "patrulla",
+            };
         }
 
         private static string GetBandLabel(LightBand band)

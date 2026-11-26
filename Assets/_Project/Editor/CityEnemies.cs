@@ -13,6 +13,7 @@ namespace Grimorio.EditorTools
         private const string NAVMESH_FOLDER = "Assets/_Project/Scenes/Ciudad";
         private const string NAVMESH_PATH = NAVMESH_FOLDER + "/NavMesh-Ciudad.asset";
         private const string SECURITY_STATS_PATH = "Assets/_Project/Data/EnemyStats_Security.asset";
+        private const int IGNORE_RAYCAST_LAYER = 2;   // capa integrada de Unity
 
         // Cuerpo del Androide de seguridad provisional (cubos, GDD 13: "cápsulas con un visor")
         private const float ANDROID_HEIGHT = 1.9f;
@@ -74,6 +75,9 @@ namespace Grimorio.EditorTools
         {
             GameObject android = new GameObject(name);
             android.transform.position = route.GetPoint(0);
+            // Capa Ignore Raycast: la cámara no lo trata como pared (si se pone entre cámara y jugador
+            // la metía dentro de él) y no tapa la luz ni la vista de otros. Sigue chocando con el jugador.
+            android.layer = IGNORE_RAYCAST_LAYER;
 
             NavMeshAgent agent = android.AddComponent<NavMeshAgent>();
             agent.radius = ANDROID_RADIUS;
@@ -102,7 +106,47 @@ namespace Grimorio.EditorTools
             VisionConeView view = cone.AddComponent<VisionConeView>();
             SetReference(view, "_sensor", vision);
 
+            // M2 iteración 4: medidor de detección y estados
+            DetectionMeter meter = android.AddComponent<DetectionMeter>();
+            SetReference(meter, "_stats", stats);
+            SetReference(brain, "_vision", vision);
+            SetReference(brain, "_meter", meter);
+            CreateDetectionArc(android.transform, meter, brain);
+
             BuildAndroidBody(android.transform);
+        }
+
+        // Barra de detección sobre la cabeza (fondo oscuro y relleno de color)
+        private static void CreateDetectionArc(Transform android, DetectionMeter meter, EnemyBrain brain)
+        {
+            Material material = FlatMaterials.GetVertexColor("UI_DetectionBar");
+
+            GameObject arcObject = new GameObject("DetectionArc");
+            arcObject.transform.SetParent(android, false);
+            arcObject.transform.localPosition = new Vector3(0f, ANDROID_HEIGHT + 0.35f, 0f);
+
+            MeshRenderer background = Quad(arcObject.transform, "Background", new Vector3(0.86f, 0.14f, 1f), material);
+            MeshRenderer fill = Quad(arcObject.transform, "Fill", new Vector3(0.8f, 0.08f, 1f), material);
+            fill.transform.localPosition = new Vector3(0f, 0f, -0.01f);
+
+            DetectionArc arc = arcObject.AddComponent<DetectionArc>();
+            SetReference(arc, "_meter", meter);
+            SetReference(arc, "_brain", brain);
+            SetReference(arc, "_background", background);
+            SetReference(arc, "_fill", fill);
+        }
+
+        private static MeshRenderer Quad(Transform parent, string name, Vector3 size, Material material)
+        {
+            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = name;
+            quad.transform.SetParent(parent, false);
+            quad.transform.localScale = size;
+            BootstrapSceneBuilder.RemoveCollider(quad);
+            MeshRenderer renderer = quad.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return renderer;
         }
 
         // Gestor de percepción (10 Hz) enlazado con el jugador y con el panel F1.
