@@ -25,6 +25,9 @@ namespace Grimorio
         public float LightLevel { get; private set; }
         public LightBand Band { get; private set; }
 
+        // Punto (pecho) donde se mide la luz y al que miran los enemigos
+        public Vector3 SamplePoint => transform.position + Vector3.up * _config.LightSampleHeight;
+
         private void Awake()
         {
             if (_config == null || _motor == null)

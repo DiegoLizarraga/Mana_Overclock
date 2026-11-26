@@ -436,6 +436,15 @@ Cada arquetipo existe para **enseñar un hechizo** y para **amenazar de una form
 | Aceleración | 8 m/s² | Arranca y frena sin deslizar |
 | Distancia para dar por alcanzado un punto | 0.3 m | |
 | Pausa en cada punto | 2–5 s, al azar en cada parada | |
+| Altura de los ojos (visor) | 1.68 m | El cono y la línea de vista salen del visor |
+
+**Cómo mira un autómata** (añadido el 26/11/2026, M2 iteración 3). Te ve si se cumplen las tres cosas:
+
+1. Estás dentro de su cono de 110°.
+2. Estás más cerca que el alcance de tu banda de luz (6.1), multiplicado por su visión: aguda 1.25, normal 1 o mala 0.7.
+3. Hay línea de vista desde el visor hasta tu pecho o tu cabeza: un muro, un coche o una esquina te tapan.
+
+Lo calcula un único gestor de percepción para todos los autómatas, 10 veces por segundo. Que te vea no te detecta al instante: eso lo decide el medidor de detección (iteración 4).
 
 Las rutas son puntos colocados en la escena (`PatrolRoute`); los números viven en `EnemyStats`.
 

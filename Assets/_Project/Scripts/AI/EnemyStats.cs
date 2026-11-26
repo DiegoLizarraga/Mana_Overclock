@@ -23,6 +23,36 @@ namespace Grimorio
         [Tooltip("Pausa máxima (s) en cada punto de la ruta")]
         [SerializeField, Min(0f)] private float _maxPause = 5f;
 
+        [Header("Visión (GDD 6.1)")]
+        [Tooltip("Apertura total del cono de visión, en grados")]
+        [SerializeField, Range(1f, 360f)] private float _visionAngle = 110f;
+        [Tooltip("Alcance (m) si el jugador está iluminado")]
+        [SerializeField, Min(0f)] private float _litRange = 16f;
+        [Tooltip("Alcance (m) si el jugador está en penumbra")]
+        [SerializeField, Min(0f)] private float _dimRange = 9f;
+        [Tooltip("Alcance (m) si el jugador está a oscuras. La oscuridad no es invulnerabilidad")]
+        [SerializeField, Min(0f)] private float _darkRange = 3f;
+        [Tooltip("Multiplicador del alcance por arquetipo (aguda 1.25, mala 0.7)")]
+        [SerializeField, Min(0f)] private float _visionMultiplier = 1f;
+        [Tooltip("Altura (m) de los ojos sobre los pies")]
+        [SerializeField, Min(0f)] private float _eyeHeight = 1.68f;
+
+        public float VisionAngle => _visionAngle;
+        public float VisionMultiplier => _visionMultiplier;
+        public float EyeHeight => _eyeHeight;
+
+        // Alcance de visión según la banda de luz en la que está el jugador
+        public float RangeFor(LightBand band)
+        {
+            float range = band switch
+            {
+                LightBand.Lit => _litRange,
+                LightBand.Dim => _dimRange,
+                _ => _darkRange,
+            };
+            return range * _visionMultiplier;
+        }
+
         public float PatrolSpeed => _patrolSpeed;
         public float ChaseSpeed => _chaseSpeed;
         public float AngularSpeed => _angularSpeed;

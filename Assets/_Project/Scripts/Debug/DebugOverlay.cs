@@ -12,7 +12,7 @@ namespace Grimorio
         // Maquetación del panel (no son números de diseño del juego)
         private const int FONT_SIZE = 18;
         private const float MARGIN = 10f;
-        private const float PANEL_WIDTH = 320f;
+        private const float PANEL_WIDTH = 440f;
         private const float PANEL_HEIGHT = 150f;
         private const float EXTRA_LINE_HEIGHT = 30f;
 
@@ -22,6 +22,8 @@ namespace Grimorio
         [SerializeField] private PlayerMotor _motor;
         [Tooltip("Opcional: si se asigna, muestra visibilidad y luz recibida")]
         [SerializeField] private PlayerVisibility _visibility;
+        [Tooltip("Opcional: si se asigna, muestra qué autómatas te ven")]
+        [SerializeField] private PerceptionManager _perception;
         [SerializeField] private bool _visibleOnStart = true;
 
         private bool _visible;
@@ -67,7 +69,9 @@ namespace Grimorio
                 _labelStyle = new GUIStyle(GUI.skin.label) { fontSize = FONT_SIZE };
             }
 
-            float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 2f : 0f);
+            int sensorLines = _perception != null ? _perception.Sensors.Count : 0;
+            float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 2f : 0f)
+                           + sensorLines * EXTRA_LINE_HEIGHT;
             Rect panel = new Rect(MARGIN, MARGIN, PANEL_WIDTH, height);
             GUI.Box(panel, GUIContent.none);
 
@@ -82,6 +86,14 @@ namespace Grimorio
             {
                 GUILayout.Label($"Visibilidad: {_visibility.Visibility:0} / 100", _labelStyle);
                 GUILayout.Label($"Luz: {_visibility.LightLevel:0.00} ({GetBandLabel(_visibility.Band)})", _labelStyle);
+            }
+            if (_perception != null)
+            {
+                foreach (VisionSensor sensor in _perception.Sensors)
+                {
+                    string sees = sensor.CanSeePlayer ? "TE VE" : "no te ve";
+                    GUILayout.Label($"{sensor.name}: {sees} ({sensor.DistanceToPlayer:0} m / {sensor.CurrentRange:0} m)", _labelStyle);
+                }
             }
             GUILayout.EndArea();
         }

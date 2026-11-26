@@ -143,6 +143,9 @@ namespace Grimorio.EditorTools
             // Pasada 4: noche, lluvia y posprocesado
             CityAtmosphere.Apply(motor.transform);
 
+            // M2: gestor de percepción enlazado con el jugador y el panel F1
+            CityEnemies.CreatePerception(motor);
+
             EditorSceneManager.SaveScene(scene, SCENE_PATH);
             AssetDatabase.SaveAssets();
             Debug.Log($"Grimorio: ciudad guardada en {SCENE_PATH} ({CityWidth} × {CityDepth} m).");

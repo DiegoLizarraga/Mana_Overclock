@@ -89,7 +89,35 @@ namespace Grimorio.EditorTools
             SetReference(brain, "_stats", stats);
             SetReference(brain, "_route", route);
 
+            // M2 iteración 3: ojos y su cono visible en el suelo
+            VisionSensor vision = android.AddComponent<VisionSensor>();
+            SetReference(vision, "_stats", stats);
+
+            GameObject cone = new GameObject("VisionCone");
+            cone.transform.SetParent(android.transform, false);
+            cone.AddComponent<MeshFilter>();
+            MeshRenderer coneRenderer = cone.AddComponent<MeshRenderer>();
+            coneRenderer.sharedMaterial = FlatMaterials.GetVertexColor("Debug_VisionCone");
+            coneRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            VisionConeView view = cone.AddComponent<VisionConeView>();
+            SetReference(view, "_sensor", vision);
+
             BuildAndroidBody(android.transform);
+        }
+
+        // Gestor de percepción (10 Hz) enlazado con el jugador y con el panel F1.
+        // Se llama después de crear al jugador.
+        public static void CreatePerception(PlayerMotor player)
+        {
+            GameObject managerObject = new GameObject("PerceptionManager");
+            PerceptionManager manager = managerObject.AddComponent<PerceptionManager>();
+            SetReference(manager, "_player", player.GetComponent<PlayerVisibility>());
+
+            DebugOverlay overlay = Object.FindAnyObjectByType<DebugOverlay>();
+            if (overlay != null)
+            {
+                SetReference(overlay, "_perception", manager);
+            }
         }
 
         // Cuerpo blanco de robot asistente con articulaciones oscuras y visor cian al frente (+Z)

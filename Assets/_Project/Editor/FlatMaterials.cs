@@ -11,6 +11,7 @@ namespace Grimorio.EditorTools
         private const string FOLDER = "Assets/_Project/Art/Materials";
         private const string LIT_SHADER = "Universal Render Pipeline/Lit";
         private const string PARTICLE_SHADER = "Universal Render Pipeline/Particles/Unlit";
+        private const string VERTEX_COLOR_SHADER = "Sprites/Default";
 
         // Color mate (smoothness 0) o algo brillante si se pide, por ejemplo asfalto mojado
         public static Material Get(string name, Color color, float smoothness = 0f)
@@ -39,6 +40,12 @@ namespace Grimorio.EditorTools
             Material material = LoadOrCreate(name, PARTICLE_SHADER);
             Apply(material, "_BaseColor", color);
             return material;
+        }
+
+        // Material sin luz, transparente y con color por vértice (ayudas visuales de depuración)
+        public static Material GetVertexColor(string name)
+        {
+            return LoadOrCreate(name, VERTEX_COLOR_SHADER);
         }
 
         private static Material LoadOrCreate(string name, string shaderName)

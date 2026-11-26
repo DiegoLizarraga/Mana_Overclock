@@ -27,8 +27,8 @@ Desde el 25/11/2026 el agente **controla el editor abierto con el Unity CLI** (p
 | Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `ControlScheme`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay`, `RainController`, `EnemyStats`, `PatrolRoute`, `EnemyBrain` · editor: `BootstrapSceneBuilder`, `CitySceneBuilder` (+ `CityFacades`, `CityProps`, `CityAtmosphere`, `TowerInterior`, `CityEnemies`), `FlatMaterials`, `BoxBatch`. Escenas: `Bootstrap` (pruebas) y `Ciudad` (El Recinto) |
 | Paquete añadido | AI Navigation 2.0.17 (`com.unity.ai.navigation`): NavMeshSurface para hornear el NavMesh de la ciudad (26/11/2026) |
 | Documento actual | **GDD v0.4 aprobado (25/11/2026)**: fusión con "Arcanista urbano". Ciudad de neón, autómatas de Vértice, magia contra máquina, protagonista adolescente con capucha gris, estilo low-poly |
-| Siguiente tarea | M2, iteración 3: visión (cono de 110°, alcance según la banda de luz, línea de vista, tick centralizado a 10 Hz y gizmos) |
-| Orden de M2 (aprobado 26/11/2026) | 1) patrulla ✅ · 2) visibilidad del jugador ✅ · 3) visión con gizmos (10 Hz) · 4) detección y estados con persecución · 5) oído y `NoiseSystem` · 6) ajuste y cierre |
+| Siguiente tarea | M2, iteración 4: medidor de detección y estados (Patrulla → Sospecha → Alerta → Búsqueda) con persecución |
+| Orden de M2 (aprobado 26/11/2026) | 1) patrulla ✅ · 2) visibilidad del jugador ✅ · 3) visión con gizmos (10 Hz) ✅ · 4) detección y estados con persecución · 5) oído y `NoiseSystem` · 6) ajuste y cierre |
 
 **Actualizar esta tabla al cerrar cada hito.**
 
