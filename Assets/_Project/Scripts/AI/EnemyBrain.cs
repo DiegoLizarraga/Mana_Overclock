@@ -246,6 +246,28 @@ namespace Grimorio
             if (_vision.CanSeePlayer)
             {
                 _lostSightAt = -1f;
+                _agent.stoppingDistance = _stats.CatchDistance;
+
+                // A 4.5 m/s el agente necesita ~1.3 m para frenar y se pasaba hasta ~0.7 m:
+                // al llegar a la distancia de captura se detiene en seco y se queda mirándote
+                Vector3 toPlayer = _interestPoint - transform.position;
+                toPlayer.y = 0f;
+                if (toPlayer.magnitude <= _stats.CatchDistance)
+                {
+                    if (!_agent.isStopped)
+                    {
+                        _agent.isStopped = true;
+                        _agent.velocity = Vector3.zero;
+                    }
+                    if (toPlayer.sqrMagnitude > 0.0001f)
+                    {
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                            Quaternion.LookRotation(toPlayer), _stats.AngularSpeed * Time.deltaTime);
+                    }
+                    return;
+                }
+
+                _agent.isStopped = false;
                 MoveTo(_interestPoint, false);
                 return;
             }
@@ -253,6 +275,7 @@ namespace Grimorio
             if (_lostSightAt < 0f)
             {
                 _lostSightAt = Time.time;
+                _agent.isStopped = false;
                 _agent.stoppingDistance = 0f;
                 MoveTo(_interestPoint, true);
             }
