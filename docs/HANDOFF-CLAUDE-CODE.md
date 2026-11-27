@@ -3,7 +3,7 @@
 Documento autocontenido para que otra herramienta (Claude Code, un modelo nuevo, o yo en otra sesión) entienda el proyecto **sin leer toda la conversación previa**.
 
 **Fecha:** 25 de noviembre de 2026
-**Estado del proyecto:** M0 y M1 cerrados. Siguiente hito: M2 (percepción). Estado detallado en `docs/AGENT-BRIEF.md` §2.
+**Estado del proyecto:** M0, M1 y M2 cerrados (M2 el 27/11/2026: el usuario dice que la percepción "se siente justa"). Siguiente hito: M3 (hechizos base). Estado detallado en `docs/AGENT-BRIEF.md` §2.
 **Documentos fuente:** `docs/GDD.md` (diseño completo, **v0.4 aprobada**) y `docs/AGENT-BRIEF.md` (implementación). **Los números de diseño están en el GDD**; este documento no los repite para que no se desincronicen.
 
 ---
@@ -91,7 +91,7 @@ haces ruido a propósito
 |---|---|---|---|
 | M0 | Documento y repo | GDD aprobado, Git inicializado | ✅ |
 | M1 | Movimiento y cámara | Cápsula que anda, corre, se agacha, con cámara orbital. Sin enemigos. Se siente bien | ✅ (25/11/2026) |
-| M2 | **Percepción** | Un autómata patrulla, te ve, sospecha, te persigue y te pierde. Sin hechizos. *Decide el proyecto* | |
+| M2 | **Percepción** | Un autómata patrulla, te ve, sospecha, te persigue y te pierde. Sin hechizos. *Decide el proyecto* | ✅ (27/11/2026) |
 | M3 | Hechizos base | Chispa y Susurro: ruido, luz, distracción, maná | |
 | M4 | Aprender observando | Barra de estudio, UI, guardado del hechizo | |
 | M5 | Recinto jugable | Objetivo, checkpoint, detección, captura y reinicio | |
@@ -173,7 +173,8 @@ Si el editor no está abierto o el CLI falla, se vuelve al método manual: el us
 
 ## 8. Siguiente paso concreto
 
-1. **Arrancar M2 (percepción):** un autómata cápsula con `NavMeshAgent` que patrulla, te ve, sospecha, te persigue y te pierde. Antes de programar, acordar con el usuario el orden de iteraciones (por ejemplo: NavMesh y patrulla → `VisionSensor` con gizmos → `DetectionMeter` → `EnemyBrain` → oído y `NoiseSystem`).
+1. **M2 cerrado** (27/11/2026). Hay un Androide de seguridad en la escena Ciudad con patrulla, visión (cono, luz, línea de vista), medidor de detección, estados Patrulla/Sospecha/Alerta/Búsqueda y oído por `NoiseSystem`. Todo se puede depurar con F1.
+2. **Arrancar M3 (hechizos base):** Chispa y Susurro con maná. Antes de programar, acordar con el usuario el orden de iteraciones.
 
 ---
 
