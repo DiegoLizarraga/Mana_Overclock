@@ -79,6 +79,23 @@ namespace Grimorio
         [Tooltip("Maná por segundo mientras algún autómata está en Alerta")]
         [SerializeField, Min(0f)] private float _manaRegenDuringAlert = 2f;
 
+        [Header("Lanzar hechizos (GDD 7)")]
+        [Tooltip("Radio (m) del ruido que hace lanzar un hechizo donde estás")]
+        [SerializeField, Min(0f)] private float _castNoiseRadius = 6f;
+        [Tooltip("Segundos mínimos entre dos lanzamientos")]
+        [SerializeField, Min(0f)] private float _castInterval = 0.3f;
+        [Tooltip("Altura (m) sobre los pies desde la que salen los hechizos (las manos)")]
+        [SerializeField, Min(0f)] private float _castOriginHeight = 1.2f;
+
+        [Tooltip("Grados que se levanta la puntería respecto a la cámara. Igual al ángulo inicial de la cámara: " +
+                 "con la vista en su posición normal se apunta en horizontal")]
+        [SerializeField, Range(0f, 60f)] private float _aimPitchOffset = 20f;
+
+        public float AimPitchOffset => _aimPitchOffset;
+        public float CastNoiseRadius => _castNoiseRadius;
+        public float CastInterval => _castInterval;
+        public float CastOriginHeight => _castOriginHeight;
+
         public float MaxMana => _maxMana;
         public float ManaRegen => _manaRegen;
         public float ManaRegenDelay => _manaRegenDelay;

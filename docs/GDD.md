@@ -399,6 +399,15 @@ Seis en la versión 1. Cada uno con al menos tres usos distintos, y todos con al
 | 5 | **Salto** (teletransporte) | 16 | 8 m | Te lleva al instante a un punto visible, también a cornisas elevadas | Flanquear una unidad pesada, cruzar una barrera láser o una cristalera, escapar de una persecución, subir a la pasarela |
 | 6 | **Eco** | 18 | 10 m | Holograma tuyo que camina 6 s y atrae miradas | Vaciar un pasillo, hacer que se persigan entre ellos, comprobar si una sala tiene cámaras |
 
+**Cómo se lanza** (añadido el 27/11/2026 para M3; valores en `SpellData` y `PlayerConfig`)
+
+- **Espacios:** `1` y `2` eligen el hechizo de cada espacio (2 al inicio, sección 9). Clic izquierdo lanza el elegido.
+- **Apuntar:** el hechizo sale de las manos hacia donde mira la cámara, pero levantado 20° (el ángulo inicial de la cámara), así que con la vista normal se apunta **en horizontal**. Subir o bajar la vista con el ratón lo inclina. Va a lo primero que toque esa línea, o al punto de su alcance si no toca nada. **La mira se dibuja justo en ese punto**, así que nunca engaña. (Con la cámara mirando 20° hacia abajo, una mira fija en el centro apuntaba al suelo a 4 m.)
+- **Coste:** sin maná suficiente no se lanza y no gasta nada (la mira se apaga).
+- **Ruido:** lanzar emite un ruido de **6 m** donde estás (6.1). El efecto del hechizo hace su propio ruido donde ocurre.
+- **Intervalo mínimo:** 0.3 s entre lanzamientos, para que no se pueda disparar en ráfaga con el mismo clic.
+- El clic derecho para apuntar con más precisión queda para cuando haga falta (Arco, Salto).
+
 **Reglas de Salto**
 
 - Nunca atraviesa geometría sólida: muros, suelos y techos. Sí atraviesa cristal, rejas y barreras láser.

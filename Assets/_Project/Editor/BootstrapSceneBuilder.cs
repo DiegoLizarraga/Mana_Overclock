@@ -15,6 +15,9 @@ namespace Grimorio.EditorTools
         private const string SCENES_FOLDER = "Assets/_Project/Scenes";
         internal const string CONFIG_PATH = DATA_FOLDER + "/PlayerConfig.asset";
         internal const string CAMERA_CONFIG_PATH = DATA_FOLDER + "/CameraConfig.asset";
+        private const string SPARK_PATH = DATA_FOLDER + "/Spell_Chispa.asset";
+        private const string WHISPER_PATH = DATA_FOLDER + "/Spell_Susurro.asset";
+        private const float CROSSHAIR_SIZE = 10f;   // píxeles a 1080p
         private const string SCENE_PATH = SCENES_FOLDER + "/Bootstrap.unity";
 
         // Geometría de la escena de pruebas (es escenario, no números de diseño del juego)
@@ -222,7 +225,54 @@ namespace Grimorio.EditorTools
             PlayerMana mana = player.AddComponent<PlayerMana>();
             SetReference(mana, "_config", config);
 
+            // M3: lanzar hechizos (espacio 1 Chispa, espacio 2 Susurro)
+            SpellCaster caster = player.AddComponent<SpellCaster>();
+            SetReference(caster, "_config", config);
+            PlayerSpellcaster spellcaster = player.AddComponent<PlayerSpellcaster>();
+            SetReference(spellcaster, "_config", config);
+            SetReference(spellcaster, "_input", input);
+            SetReference(spellcaster, "_mana", mana);
+            SetReference(spellcaster, "_caster", caster);
+            SetReferenceArray(spellcaster, "_slots", new Object[]
+            {
+                GetOrCreateSpell(SPARK_PATH, "Chispa", SpellEffect.Spark, 8f, 15f),
+                GetOrCreateSpell(WHISPER_PATH, "Susurro", SpellEffect.Whisper, 10f, 20f),
+            });
+
             return motor;
+        }
+
+        // Crea el asset del hechizo con los valores del GDD 7 solo la primera vez;
+        // después se respetan los ajustes hechos a mano en el asset
+        private static SpellData GetOrCreateSpell(string path, string displayName, SpellEffect effect, float cost, float range)
+        {
+            SpellData spell = AssetDatabase.LoadAssetAtPath<SpellData>(path);
+            if (spell != null)
+            {
+                return spell;
+            }
+
+            spell = GetOrCreateAsset<SpellData>(path);
+            SerializedObject serialized = new SerializedObject(spell);
+            serialized.FindProperty("_displayName").stringValue = displayName;
+            serialized.FindProperty("_effect").enumValueIndex = (int)effect;
+            serialized.FindProperty("_cost").floatValue = cost;
+            serialized.FindProperty("_range").floatValue = range;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            return spell;
+        }
+
+        private static void SetReferenceArray(Object target, string fieldName, Object[] values)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(fieldName);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // Monta el adolescente provisional con cubos de colores planos.
@@ -302,6 +352,36 @@ namespace Grimorio.EditorTools
             DebugOverlay overlay = overlayObject.AddComponent<DebugOverlay>();
             SetReference(overlay, "_motor", motor);
             SetReference(overlay, "_visibility", motor.GetComponent<PlayerVisibility>());
+
+            CreateHud(motor.GetComponent<PlayerSpellcaster>());
+        }
+
+        // HUD mínimo de M3: solo la mira en el centro de la pantalla (GDD 7, cómo se lanza)
+        private static void CreateHud(PlayerSpellcaster spellcaster)
+        {
+            if (spellcaster == null)
+            {
+                return;
+            }
+
+            GameObject canvasObject = new GameObject("HUD");
+            Canvas canvas = canvasObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UnityEngine.UI.CanvasScaler scaler = canvasObject.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            GameObject crosshairObject = new GameObject("Crosshair");
+            crosshairObject.transform.SetParent(canvasObject.transform, false);
+            RectTransform rect = crosshairObject.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(CROSSHAIR_SIZE, CROSSHAIR_SIZE);
+            UnityEngine.UI.Image image = crosshairObject.AddComponent<UnityEngine.UI.Image>();
+            image.raycastTarget = false;
+
+            Crosshair crosshair = crosshairObject.AddComponent<Crosshair>();
+            SetReference(crosshair, "_spellcaster", spellcaster);
+            SetReference(crosshair, "_image", image);
         }
 
         // Asigna un campo [SerializeField] private como lo haría el inspector

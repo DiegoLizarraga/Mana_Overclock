@@ -73,8 +73,10 @@ namespace Grimorio
 
             int sensorLines = _perception != null ? _perception.Sensors.Count : 0;
             PlayerMana mana = _motor.GetComponent<PlayerMana>();
+            PlayerSpellcaster spells = _motor.GetComponent<PlayerSpellcaster>();
             float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 3f : 0f)
                            + (mana != null ? EXTRA_LINE_HEIGHT : 0f)
+                           + (spells != null && spells.SelectedSpell != null ? EXTRA_LINE_HEIGHT : 0f)
                            + sensorLines * EXTRA_LINE_HEIGHT;
             Rect panel = new Rect(MARGIN, MARGIN, PANEL_WIDTH, height);
             GUI.Box(panel, GUIContent.none);
@@ -100,6 +102,11 @@ namespace Grimorio
                 string regen = mana.IsRegenerating ? (GameEvents.AnyAlert ? "recupera lento (alerta)" : "recupera")
                     : mana.Current >= mana.Max ? "lleno" : "esperando";
                 GUILayout.Label($"Maná: {mana.Current:0} / {mana.Max:0} ({regen})", _labelStyle);
+            }
+            if (spells != null && spells.SelectedSpell != null)
+            {
+                SpellData spell = spells.SelectedSpell;
+                GUILayout.Label($"Hechizo [{spells.SelectedSlot + 1}]: {spell.DisplayName} ({spell.Cost:0} maná, {spell.Range:0} m) · lanzados: {spells.CastCount}", _labelStyle);
             }
             if (_perception != null)
             {
