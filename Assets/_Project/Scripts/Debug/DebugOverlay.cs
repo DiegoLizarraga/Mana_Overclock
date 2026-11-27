@@ -72,7 +72,9 @@ namespace Grimorio
             }
 
             int sensorLines = _perception != null ? _perception.Sensors.Count : 0;
+            PlayerMana mana = _motor.GetComponent<PlayerMana>();
             float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 3f : 0f)
+                           + (mana != null ? EXTRA_LINE_HEIGHT : 0f)
                            + sensorLines * EXTRA_LINE_HEIGHT;
             Rect panel = new Rect(MARGIN, MARGIN, PANEL_WIDTH, height);
             GUI.Box(panel, GUIContent.none);
@@ -92,6 +94,12 @@ namespace Grimorio
                 string stepNoise = steps != null && Time.time - steps.LastStepTime < RECENT_SECONDS
                     ? $"{steps.LastStepRadius:0.0} m" : "silencio";
                 GUILayout.Label($"Ruido de pasos: {stepNoise}", _labelStyle);
+            }
+            if (mana != null)
+            {
+                string regen = mana.IsRegenerating ? (GameEvents.AnyAlert ? "recupera lento (alerta)" : "recupera")
+                    : mana.Current >= mana.Max ? "lleno" : "esperando";
+                GUILayout.Label($"Maná: {mana.Current:0} / {mana.Max:0} ({regen})", _labelStyle);
             }
             if (_perception != null)
             {

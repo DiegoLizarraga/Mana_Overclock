@@ -74,6 +74,7 @@ namespace Grimorio
             {
                 _hearing.OnHeard -= HandleHeard;
             }
+            GameEvents.ReportAlert(this, false);
         }
 
         private void Start()
@@ -153,6 +154,7 @@ namespace Grimorio
         private void Enter(State state)
         {
             CurrentState = state;
+            GameEvents.ReportAlert(this, state == State.Alert);
             _isWaiting = false;
             _agent.isStopped = false;
             _agent.stoppingDistance = 0f;

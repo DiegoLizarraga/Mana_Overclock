@@ -70,6 +70,20 @@ namespace Grimorio
         [Tooltip("Radio (m) del ruido de cada paso agachado")]
         [SerializeField, Min(0f)] private float _crouchNoiseRadius = 0.5f;
 
+        [Header("Maná (GDD 6.5)")]
+        [SerializeField, Min(1f)] private float _maxMana = 100f;
+        [Tooltip("Maná por segundo que se recupera")]
+        [SerializeField, Min(0f)] private float _manaRegen = 5f;
+        [Tooltip("Segundos tras lanzar antes de empezar a recuperar")]
+        [SerializeField, Min(0f)] private float _manaRegenDelay = 2.5f;
+        [Tooltip("Maná por segundo mientras algún autómata está en Alerta")]
+        [SerializeField, Min(0f)] private float _manaRegenDuringAlert = 2f;
+
+        public float MaxMana => _maxMana;
+        public float ManaRegen => _manaRegen;
+        public float ManaRegenDelay => _manaRegenDelay;
+        public float ManaRegenDuringAlert => _manaRegenDuringAlert;
+
         public float StepDistance => _stepDistance;
         public float WalkNoiseRadius => _walkNoiseRadius;
         public float RunNoiseRadius => _runNoiseRadius;

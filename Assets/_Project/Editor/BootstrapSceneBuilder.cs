@@ -218,6 +218,10 @@ namespace Grimorio.EditorTools
             SetReference(footsteps, "_config", config);
             SetReference(footsteps, "_motor", motor);
 
+            // M3: maná
+            PlayerMana mana = player.AddComponent<PlayerMana>();
+            SetReference(mana, "_config", config);
+
             return motor;
         }
 
