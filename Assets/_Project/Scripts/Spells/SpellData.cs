@@ -19,7 +19,26 @@ namespace Grimorio
         [Tooltip("Intensidad 0–1 de ese ruido (servirá para despertar o romper estados)")]
         [SerializeField, Range(0f, 1f)] private float _effectNoiseIntensity = 0.5f;
 
+        [Header("Proyectil y luz (Chispa)")]
+        [Tooltip("Velocidad (m/s) del proyectil")]
+        [SerializeField, Min(0.1f)] private float _projectileSpeed = 25f;
+        [Tooltip("Intensidad de la luz que lleva el proyectil mientras vuela")]
+        [SerializeField, Min(0f)] private float _flightLightIntensity = 6f;
+        [Tooltip("Intensidad de la luz que deja al impactar (una farola es 30)")]
+        [SerializeField, Min(0f)] private float _impactLightIntensity = 15f;
+        [Tooltip("Alcance (m) de la luz del impacto")]
+        [SerializeField, Min(0f)] private float _impactLightRange = 10f;
+        [Tooltip("Segundos que dura la luz del impacto (el último se apaga poco a poco)")]
+        [SerializeField, Min(0f)] private float _impactLightDuration = 4f;
+        [SerializeField] private Color _lightColor = new Color(1f, 0.78f, 0.35f);
+
         public string DisplayName => _displayName;
+        public float ProjectileSpeed => _projectileSpeed;
+        public float FlightLightIntensity => _flightLightIntensity;
+        public float ImpactLightIntensity => _impactLightIntensity;
+        public float ImpactLightRange => _impactLightRange;
+        public float ImpactLightDuration => _impactLightDuration;
+        public Color LightColor => _lightColor;
         public float EffectNoiseRadius => _effectNoiseRadius;
         public float EffectNoiseIntensity => _effectNoiseIntensity;
         public SpellEffect Effect => _effect;

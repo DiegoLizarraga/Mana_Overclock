@@ -16,3 +16,11 @@ MonoBehaviour:
   _effect: 0
   _cost: 8
   _range: 15
+  _effectNoiseRadius: 8
+  _effectNoiseIntensity: 0.5
+  _projectileSpeed: 25
+  _flightLightIntensity: 6
+  _impactLightIntensity: 15
+  _impactLightRange: 10
+  _impactLightDuration: 4
+  _lightColor: {r: 1, g: 0.78, b: 0.35, a: 1}

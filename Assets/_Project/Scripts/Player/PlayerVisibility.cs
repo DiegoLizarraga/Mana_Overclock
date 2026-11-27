@@ -67,22 +67,34 @@ namespace Grimorio
 
             foreach (Light light in _lights)
             {
-                if (light == null || !light.isActiveAndEnabled || light.intensity <= 0f)
-                {
-                    continue;
-                }
+                illuminance += Contribution(light, sample);
+            }
 
-                if (light.type == LightType.Directional)
-                {
-                    illuminance += MoonContribution(light, sample);
-                }
-                else if (light.type == LightType.Point || light.type == LightType.Spot)
-                {
-                    illuminance += LocalContribution(light, sample);
-                }
+            // Luces que han aparecido durante la partida (chispas, explosiones)
+            foreach (Light light in DynamicLight.All)
+            {
+                illuminance += Contribution(light, sample);
             }
 
             return Mathf.Clamp01(illuminance / _config.FullLightIlluminance);
+        }
+
+        private float Contribution(Light light, Vector3 sample)
+        {
+            if (light == null || !light.isActiveAndEnabled || light.intensity <= 0f)
+            {
+                return 0f;
+            }
+
+            if (light.type == LightType.Directional)
+            {
+                return MoonContribution(light, sample);
+            }
+            if (light.type == LightType.Point || light.type == LightType.Spot)
+            {
+                return LocalContribution(light, sample);
+            }
+            return 0f;
         }
 
         // Atenuación de URP: intensidad / distancia², desvaneciéndose suavemente hasta el alcance

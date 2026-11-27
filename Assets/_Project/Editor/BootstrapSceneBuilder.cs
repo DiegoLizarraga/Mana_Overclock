@@ -18,6 +18,8 @@ namespace Grimorio.EditorTools
         private const string SPARK_PATH = DATA_FOLDER + "/Spell_Chispa.asset";
         private const string WHISPER_PATH = DATA_FOLDER + "/Spell_Susurro.asset";
         private const float CROSSHAIR_SIZE = 10f;   // píxeles a 1080p
+        private static readonly Color SPARK_COLOR = new Color(1f, 0.78f, 0.35f);
+        private const float SPARK_EMISSION = 3f;
         private const string SCENE_PATH = SCENES_FOLDER + "/Bootstrap.unity";
 
         // Geometría de la escena de pruebas (es escenario, no números de diseño del juego)
@@ -228,6 +230,7 @@ namespace Grimorio.EditorTools
             // M3: lanzar hechizos (espacio 1 Chispa, espacio 2 Susurro)
             SpellCaster caster = player.AddComponent<SpellCaster>();
             SetReference(caster, "_config", config);
+            SetReference(caster, "_sparkMaterial", FlatMaterials.GetEmissive("Spell_Spark", SPARK_COLOR, SPARK_EMISSION));
             PlayerSpellcaster spellcaster = player.AddComponent<PlayerSpellcaster>();
             SetReference(spellcaster, "_config", config);
             SetReference(spellcaster, "_input", input);
@@ -235,8 +238,8 @@ namespace Grimorio.EditorTools
             SetReference(spellcaster, "_caster", caster);
             SetReferenceArray(spellcaster, "_slots", new Object[]
             {
-                GetOrCreateSpell(SPARK_PATH, "Chispa", SpellEffect.Spark, 8f, 15f),
-                GetOrCreateSpell(WHISPER_PATH, "Susurro", SpellEffect.Whisper, 10f, 20f),
+                GetOrCreateSpell(SPARK_PATH, "Chispa", SpellEffect.Spark, 8f, 15f, 8f),
+                GetOrCreateSpell(WHISPER_PATH, "Susurro", SpellEffect.Whisper, 10f, 20f, 10f),
             });
 
             return motor;
@@ -244,7 +247,8 @@ namespace Grimorio.EditorTools
 
         // Crea el asset del hechizo con los valores del GDD 7 solo la primera vez;
         // después se respetan los ajustes hechos a mano en el asset
-        private static SpellData GetOrCreateSpell(string path, string displayName, SpellEffect effect, float cost, float range)
+        private static SpellData GetOrCreateSpell(string path, string displayName, SpellEffect effect, float cost, float range,
+            float effectNoiseRadius)
         {
             SpellData spell = AssetDatabase.LoadAssetAtPath<SpellData>(path);
             if (spell != null)
@@ -258,6 +262,7 @@ namespace Grimorio.EditorTools
             serialized.FindProperty("_effect").enumValueIndex = (int)effect;
             serialized.FindProperty("_cost").floatValue = cost;
             serialized.FindProperty("_range").floatValue = range;
+            serialized.FindProperty("_effectNoiseRadius").floatValue = effectNoiseRadius;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
             return spell;

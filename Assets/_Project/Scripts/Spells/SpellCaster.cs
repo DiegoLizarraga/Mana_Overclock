@@ -10,6 +10,8 @@ namespace Grimorio
         private const float CAST_NOISE_INTENSITY = 0.4f;
 
         [SerializeField] private PlayerConfig _config;
+        [Tooltip("Material brillante del proyectil de Chispa")]
+        [SerializeField] private Material _sparkMaterial;
 
         public event Action<SpellData, Vector3> OnSpellCast;
 
@@ -35,8 +37,7 @@ namespace Grimorio
                     break;
 
                 case SpellEffect.Spark:
-                    // Llega en la iteración 4 de M3
-                    Debug.Log($"Grimorio: {spell.DisplayName} lanzado hacia {target} (efecto pendiente).");
+                    SparkEffect.Execute(spell, origin, target, _sparkMaterial);
                     break;
             }
 
