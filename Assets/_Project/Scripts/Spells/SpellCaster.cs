@@ -30,9 +30,12 @@ namespace Grimorio
 
             switch (spell.Effect)
             {
-                case SpellEffect.Spark:
                 case SpellEffect.Whisper:
-                    // Los efectos llegan en las iteraciones 3 (Susurro) y 4 (Chispa) de M3
+                    WhisperEffect.Execute(spell, target);
+                    break;
+
+                case SpellEffect.Spark:
+                    // Llega en la iteración 4 de M3
                     Debug.Log($"Grimorio: {spell.DisplayName} lanzado hacia {target} (efecto pendiente).");
                     break;
             }

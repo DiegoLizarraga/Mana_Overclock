@@ -393,7 +393,7 @@ Seis en la versión 1. Cada uno con al menos tres usos distintos, y todos con al
 | # | Hechizo | Coste | Alcance | Efecto base | Usos creativos |
 |---|---|---|---|---|---|
 | 1 | **Chispa** (fuego) | 8 | 15 m | Proyectil débil (2 daño) que hace luz y ruido al impactar | Sobrecalentar la batería de un autómata, encender una fuga de gas, activar aspersores (vapor que tapa la visión), iluminar una esquina, distraer |
-| 2 | **Susurro** | 10 | 20 m | Crea un sonido en un punto exacto | Atraer a un autómata, vaciar una sala, hacer que investiguen una puerta, cubrir tus pasos |
+| 2 | **Susurro** | 10 | 20 m | Crea un sonido de **10 m** de radio en el punto exacto de la mira (atraviesa muros con la misma regla que cualquier ruido) | Atraer a un autómata, vaciar una sala, hacer que investiguen una puerta, cubrir tus pasos |
 | 3 | **Arco** (rayo) | 14 | 12 m | Descarga eléctrica: aturde 4 s a un autómata o reinicia un dron 20 s | Cegar una cámara 10 s, alimentar un generador apagado, abrir una puerta eléctrica, encadenar entre autómatas mojados |
 | 4 | **Tinieblas** | 15 | Área 6 m | Corta la energía de las luces y pantallas del área y crea sombra densa | Abrir una ruta, apagar el foco de un dron, esconderse en el sitio más obvio |
 | 5 | **Salto** (teletransporte) | 16 | 8 m | Te lleva al instante a un punto visible, también a cornisas elevadas | Flanquear una unidad pesada, cruzar una barrera láser o una cristalera, escapar de una persecución, subir a la pasarela |
