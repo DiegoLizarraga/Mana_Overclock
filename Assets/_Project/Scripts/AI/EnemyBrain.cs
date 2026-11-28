@@ -87,7 +87,14 @@ namespace Grimorio
         {
             if (_vision.CanSeePlayer)
             {
-                return;   // si te está viendo, la vista manda
+                // Si ya te ve, el ruido no le cambia el objetivo (sigue mirándote a ti),
+                // pero sí lo pone como mínimo en Sospecha: un hechizo en su cara no pasa desapercibido
+                _meter.Raise(_stats.SuspicionThreshold);
+                if (CurrentState == State.Patrol || CurrentState == State.Search)
+                {
+                    Enter(State.Suspicious);
+                }
+                return;
             }
 
             _interestPoint = noise.Position;
@@ -215,10 +222,11 @@ namespace Grimorio
             if (_vision.CanSeePlayer)
             {
                 _isWaiting = false;
-                MoveTo(_interestPoint, false);
+                ApproachVisiblePlayer();
                 return;
             }
 
+            _agent.isStopped = false;
             if (_isWaiting)
             {
                 transform.Rotate(0f, _stats.ScanTurnSpeed * Time.deltaTime, 0f);
@@ -248,29 +256,7 @@ namespace Grimorio
             if (_vision.CanSeePlayer)
             {
                 _lostSightAt = -1f;
-                _agent.stoppingDistance = _stats.CatchDistance;
-
-                // A 4.5 m/s el agente necesita ~1.3 m para frenar y se pasaba hasta ~0.7 m:
-                // al llegar a la distancia de captura se detiene en seco y se queda mirándote
-                Vector3 toPlayer = _interestPoint - transform.position;
-                toPlayer.y = 0f;
-                if (toPlayer.magnitude <= _stats.CatchDistance)
-                {
-                    if (!_agent.isStopped)
-                    {
-                        _agent.isStopped = true;
-                        _agent.velocity = Vector3.zero;
-                    }
-                    if (toPlayer.sqrMagnitude > 0.0001f)
-                    {
-                        transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                            Quaternion.LookRotation(toPlayer), _stats.AngularSpeed * Time.deltaTime);
-                    }
-                    return;
-                }
-
-                _agent.isStopped = false;
-                MoveTo(_interestPoint, false);
+                ApproachVisiblePlayer();
                 return;
             }
 
@@ -286,6 +272,34 @@ namespace Grimorio
             {
                 Enter(State.Search);
             }
+        }
+
+        // Va hacia el jugador que está viendo y se para a la distancia de captura, mirándolo.
+        // A 4.5 m/s el agente necesita ~1.3 m para frenar y se pasaba hasta ~0.7 m, así que
+        // al llegar a esa distancia se detiene en seco.
+        private void ApproachVisiblePlayer()
+        {
+            _agent.stoppingDistance = _stats.CatchDistance;
+            Vector3 toPlayer = _interestPoint - transform.position;
+            toPlayer.y = 0f;
+
+            if (toPlayer.magnitude <= _stats.CatchDistance)
+            {
+                if (!_agent.isStopped)
+                {
+                    _agent.isStopped = true;
+                    _agent.velocity = Vector3.zero;
+                }
+                if (toPlayer.sqrMagnitude > 0.0001f)
+                {
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                        Quaternion.LookRotation(toPlayer), _stats.AngularSpeed * Time.deltaTime);
+                }
+                return;
+            }
+
+            _agent.isStopped = false;
+            MoveTo(_interestPoint, false);
         }
 
         // Recorre puntos al azar alrededor de donde te perdió hasta que se acaba el tiempo
