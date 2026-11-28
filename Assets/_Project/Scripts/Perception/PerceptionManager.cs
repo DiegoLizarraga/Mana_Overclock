@@ -30,7 +30,7 @@ namespace Grimorio
         {
             // Los autómatas del Recinto ya están en la escena al empezar. Los que aparezcan
             // después (capas de progresión, M6) se registrarán con Register.
-            foreach (VisionSensor sensor in FindObjectsByType<VisionSensor>(FindObjectsSortMode.None))
+            foreach (VisionSensor sensor in FindObjectsByType<VisionSensor>())
             {
                 Register(sensor);
             }

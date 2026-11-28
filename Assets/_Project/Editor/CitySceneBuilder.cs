@@ -12,6 +12,7 @@ namespace Grimorio.EditorTools
     public static class CitySceneBuilder
     {
         private const string SCENE_PATH = "Assets/_Project/Scenes/Ciudad.unity";
+        private const string ENVIRONMENT_CONFIG_PATH = "Assets/_Project/Data/EnvironmentConfig.asset";
 
         // Trazado (escenario, no números de diseño del juego)
         private const int BLOCKS_X = 4;
@@ -106,6 +107,7 @@ namespace Grimorio.EditorTools
         private static void BuildScene()
         {
             BootstrapSceneBuilder.EnsureFolder("Assets/_Project", "Scenes");
+            GraphicsQualitySetup.EnsureQualityLevels();
 
             // Los configs se cargan después de crear la escena (NewScene descarga assets sin usar)
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -145,6 +147,9 @@ namespace Grimorio.EditorTools
 
             // M2: gestor de percepción enlazado con el jugador y el panel F1
             CityEnemies.CreatePerception(motor);
+
+            // Opciones provisionales: calidad gráfica (F2) y día/noche (F3)
+            CreateEnvironmentOptions(city, motor);
 
             EditorSceneManager.SaveScene(scene, SCENE_PATH);
             AssetDatabase.SaveAssets();
@@ -323,6 +328,45 @@ namespace Grimorio.EditorTools
             }
 
             CityProps.AddParkBenches(block, center, lot, SIDEWALK_HEIGHT + 0.02f, _detailRandom);
+        }
+
+        // Calidad gráfica (F2) y día/noche (F3), enlazados con la lluvia, el sol y las farolas
+        private static void CreateEnvironmentOptions(Transform city, PlayerMotor motor)
+        {
+            EnvironmentConfig environment = BootstrapSceneBuilder.GetOrCreateAsset<EnvironmentConfig>(ENVIRONMENT_CONFIG_PATH);
+            InputReader input = motor.GetComponent<InputReader>();
+            RainController rain = motor.GetComponentInChildren<RainController>();
+
+            Light sun = null;
+            foreach (Light light in Object.FindObjectsByType<Light>())
+            {
+                if (light.type == LightType.Directional)
+                {
+                    sun = light;
+                    break;
+                }
+            }
+
+            GameObject options = new GameObject("EnvironmentOptions");
+
+            GraphicsQuality quality = options.AddComponent<GraphicsQuality>();
+            SetRef(quality, "_config", environment);
+            SetRef(quality, "_input", input);
+            SetRef(quality, "_rain", rain);
+
+            DayNightController dayNight = options.AddComponent<DayNightController>();
+            SetRef(dayNight, "_config", environment);
+            SetRef(dayNight, "_input", input);
+            SetRef(dayNight, "_sun", sun);
+            SetRef(dayNight, "_streetLights", city.Find("StreetLights"));
+            SetRef(dayNight, "_rain", rain);
+        }
+
+        private static void SetRef(Object target, string field, Object value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            serialized.FindProperty(field).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // Centros de todos los cruces de calles

@@ -16,6 +16,8 @@ namespace Grimorio
         public event Action OnInteractPressed;
         public event Action OnCastPressed;
         public event Action<int> OnSlotPressed;   // 0 = tecla 1
+        public event Action OnQualityCyclePressed;   // F2: calidad gráfica (provisional, menú en M8)
+        public event Action OnTimeOfDayPressed;      // F3: día / noche (provisional, menú en M8)
 
         private InputAction _move;
         private InputAction _look;
@@ -23,6 +25,8 @@ namespace Grimorio
         private InputAction _crouch;
         private InputAction _interact;
         private InputAction _cast;
+        private InputAction _qualityCycle;
+        private InputAction _timeOfDay;
         private InputAction[] _slots;
         private Action<InputAction.CallbackContext>[] _slotHandlers;
 
@@ -58,6 +62,10 @@ namespace Grimorio
             // Lanzar el hechizo activo con clic izquierdo (GDD 5)
             _cast = new InputAction("Cast", InputActionType.Button, "<Mouse>/leftButton");
 
+            // Opciones provisionales hasta el menú de M8
+            _qualityCycle = new InputAction("QualityCycle", InputActionType.Button, "<Keyboard>/f2");
+            _timeOfDay = new InputAction("TimeOfDay", InputActionType.Button, "<Keyboard>/f3");
+
             _slots = new InputAction[SLOT_KEYS.Length];
             _slotHandlers = new Action<InputAction.CallbackContext>[SLOT_KEYS.Length];
             for (int i = 0; i < SLOT_KEYS.Length; i++)
@@ -74,6 +82,8 @@ namespace Grimorio
             _crouch.canceled += HandleCrouchCanceled;
             _interact.performed += HandleInteractPerformed;
             _cast.performed += HandleCastPerformed;
+            _qualityCycle.performed += HandleQualityCyclePerformed;
+            _timeOfDay.performed += HandleTimeOfDayPerformed;
             for (int i = 0; i < _slots.Length; i++)
             {
                 _slots[i].performed += _slotHandlers[i];
@@ -86,6 +96,8 @@ namespace Grimorio
             _crouch.Enable();
             _interact.Enable();
             _cast.Enable();
+            _qualityCycle.Enable();
+            _timeOfDay.Enable();
         }
 
         private void OnDisable()
@@ -94,6 +106,8 @@ namespace Grimorio
             _crouch.canceled -= HandleCrouchCanceled;
             _interact.performed -= HandleInteractPerformed;
             _cast.performed -= HandleCastPerformed;
+            _qualityCycle.performed -= HandleQualityCyclePerformed;
+            _timeOfDay.performed -= HandleTimeOfDayPerformed;
 
             _move.Disable();
             _look.Disable();
@@ -101,6 +115,8 @@ namespace Grimorio
             _crouch.Disable();
             _interact.Disable();
             _cast.Disable();
+            _qualityCycle.Disable();
+            _timeOfDay.Disable();
             for (int i = 0; i < _slots.Length; i++)
             {
                 _slots[i].performed -= _slotHandlers[i];
@@ -116,6 +132,8 @@ namespace Grimorio
             _crouch.Dispose();
             _interact.Dispose();
             _cast.Dispose();
+            _qualityCycle.Dispose();
+            _timeOfDay.Dispose();
             foreach (InputAction slot in _slots)
             {
                 slot.Dispose();
@@ -126,5 +144,7 @@ namespace Grimorio
         private void HandleCrouchCanceled(InputAction.CallbackContext context) => OnCrouchReleased?.Invoke();
         private void HandleInteractPerformed(InputAction.CallbackContext context) => OnInteractPressed?.Invoke();
         private void HandleCastPerformed(InputAction.CallbackContext context) => OnCastPressed?.Invoke();
+        private void HandleQualityCyclePerformed(InputAction.CallbackContext context) => OnQualityCyclePressed?.Invoke();
+        private void HandleTimeOfDayPerformed(InputAction.CallbackContext context) => OnTimeOfDayPressed?.Invoke();
     }
 }

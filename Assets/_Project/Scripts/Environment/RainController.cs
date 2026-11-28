@@ -21,11 +21,39 @@ namespace Grimorio
         private Transform _player;
         private float _nextCheck;
         private bool _isIndoors;
+        private bool _isRaining = true;
+        private float _baseRate;
 
         private void Awake()
         {
             _particles = GetComponent<ParticleSystem>();
             _player = transform.parent;
+            _baseRate = _particles.emission.rateOverTimeMultiplier;
+        }
+
+        // ¿Llueve? (de día puede no llover)
+        public void SetRaining(bool raining)
+        {
+            _isRaining = raining;
+            ApplyEmission();
+        }
+
+        // Cantidad de lluvia respecto a la del builder (la calidad gráfica Baja usa menos gotas)
+        public void SetAmount(float multiplier)
+        {
+            ParticleSystem.EmissionModule emission = _particles.emission;
+            emission.rateOverTimeMultiplier = _baseRate * Mathf.Max(0f, multiplier);
+        }
+
+        private void ApplyEmission()
+        {
+            bool emit = _isRaining && !_isIndoors;
+            ParticleSystem.EmissionModule emission = _particles.emission;
+            emission.enabled = emit;
+            if (!emit)
+            {
+                _particles.Clear();
+            }
         }
 
         private void Update()
@@ -45,12 +73,7 @@ namespace Grimorio
             }
 
             _isIndoors = indoors;
-            ParticleSystem.EmissionModule emission = _particles.emission;
-            emission.enabled = !indoors;
-            if (indoors)
-            {
-                _particles.Clear();
-            }
+            ApplyEmission();
         }
     }
 }

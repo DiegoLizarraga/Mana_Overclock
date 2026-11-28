@@ -41,7 +41,7 @@ namespace Grimorio
         {
             // Las luces de la ciudad no cambian de sitio. Cuando se puedan apagar (Tinieblas, Arco),
             // se comprobará light.enabled en cada medición, que ya se hace abajo.
-            _lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+            _lights = FindObjectsByType<Light>();
         }
 
         private void Update()

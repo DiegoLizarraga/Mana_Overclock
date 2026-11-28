@@ -30,6 +30,8 @@ namespace Grimorio
 
         private bool _visible;
         private GUIStyle _labelStyle;
+        private GraphicsQuality _quality;
+        private DayNightController _dayNight;
 
         private void Awake()
         {
@@ -41,6 +43,9 @@ namespace Grimorio
             }
 
             _visible = _visibleOnStart;
+            // Opcionales: solo existen en la escena Ciudad
+            _quality = FindAnyObjectByType<GraphicsQuality>();
+            _dayNight = FindAnyObjectByType<DayNightController>();
 
             if (_motor == null)
             {
@@ -77,6 +82,7 @@ namespace Grimorio
             float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 3f : 0f)
                            + (mana != null ? EXTRA_LINE_HEIGHT : 0f)
                            + (spells != null && spells.SelectedSpell != null ? EXTRA_LINE_HEIGHT : 0f)
+                           + (_quality != null || _dayNight != null ? EXTRA_LINE_HEIGHT : 0f)
                            + sensorLines * EXTRA_LINE_HEIGHT;
             Rect panel = new Rect(MARGIN, MARGIN, PANEL_WIDTH, height);
             GUI.Box(panel, GUIContent.none);
@@ -107,6 +113,12 @@ namespace Grimorio
             {
                 SpellData spell = spells.SelectedSpell;
                 GUILayout.Label($"Hechizo [{spells.SelectedSlot + 1}]: {spell.DisplayName} ({spell.Cost:0} maná, {spell.Range:0} m) · lanzados: {spells.CastCount}", _labelStyle);
+            }
+            if (_quality != null || _dayNight != null)
+            {
+                string quality = _quality != null ? _quality.LevelName : "-";
+                string time = _dayNight != null ? (_dayNight.IsDay ? "día" : "noche") : "-";
+                GUILayout.Label($"Calidad: {quality} (F2) · Hora: {time} (F3)", _labelStyle);
             }
             if (_perception != null)
             {

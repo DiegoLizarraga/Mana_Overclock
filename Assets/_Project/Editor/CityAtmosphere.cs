@@ -48,7 +48,7 @@ namespace Grimorio.EditorTools
 
         private static void SetupMoon()
         {
-            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            foreach (Light light in Object.FindObjectsByType<Light>())
             {
                 if (light.type != LightType.Directional)
                 {

@@ -601,6 +601,15 @@ Los distintivos no dan poder. Dan **una razón para repetir la partida**, que es
 | Barra de estudio | Sobre el autómata observado | Solo durante la observación |
 | Objetivo actual | Arriba izquierda, una línea | Sin minimapa |
 
+### Opciones (provisionales hasta el menú de M8)
+
+| Tecla | Opción | Qué cambia |
+|---|---|---|
+| `F2` | **Calidad gráfica** Baja / Media / Alta | Nivel de calidad de Unity con su asset de URP: resolución interna (75 % en Baja), antialiasing, distancia y resolución de sombras, sombras suaves y HDR. Además, posprocesado apagado en Baja y menos lluvia (40 / 70 / 100 %). Se recuerda entre partidas |
+| `F3` | **Día / noche** | De día: sol, cielo azul, poca niebla, farolas apagadas y sin lluvia. Se recuerda entre partidas |
+
+**Ojo con el día:** el sol cuenta como luz en la visibilidad (6.2), así que en exteriores estás casi siempre **iluminado** y los autómatas te ven a 16 m. El juego está diseñado para la noche; el día es una opción para ver la ciudad y para probar.
+
 ### Lo que no hay
 
 Minimapa, brújula, marcadores permanentes, enemigos resaltados a través de paredes (salvo con un hechizo futuro), daño flotante, barras de vida enemigas.
@@ -717,6 +726,7 @@ Equivalencia con el plan Arcanista urbano: su "greybox" son M1–M5 y su "vertic
 | 16 | ¿Protagonista y estilo? | **Adolescente con capucha gris**, estilo **low-poly de colores planos** *(decidido por el usuario 25/11/2026)* |
 | 17 | ¿Qué es El Recinto? | **Un distrito de 4 × 4 manzanas** (~170 × 170 m) con la torre de Vértice en el centro, en vez de solo la planta baja de la torre *(pedido por el usuario 25/11/2026)* |
 | 18 | ¿Cámara y controles? | **Cámara siempre a la espalda** y **WASD relativo al personaje** (A/D giran). Vista en primera persona **pendiente, para más adelante** *(pedido por el usuario 25/11/2026)* |
+| 19 | ¿Opciones de día/noche y calidad? | **Sí**: F3 día/noche y F2 calidad Baja/Media/Alta, provisionales hasta el menú de M8 (12) *(pedido por el usuario 27/11/2026)* |
 
 ---
 
