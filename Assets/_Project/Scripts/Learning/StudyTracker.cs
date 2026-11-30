@@ -46,6 +46,16 @@ namespace Grimorio
 
         public bool HasLearned(SpellData spell) => _learned.Contains(spell);
 
+        // Hechizo ya aprendido en una partida anterior: ningún autómata lo vuelve a enseñar
+        public void MarkLearned(SpellData spell)
+        {
+            if (spell != null)
+            {
+                _learned.Add(spell);
+                _progress.Remove(spell);
+            }
+        }
+
         public float GetSeconds(SpellData spell)
         {
             return spell != null && _progress.TryGetValue(spell, out float seconds) ? seconds : 0f;

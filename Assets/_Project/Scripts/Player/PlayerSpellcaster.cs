@@ -74,6 +74,23 @@ namespace Grimorio
             }
         }
 
+        public int SlotCount => _slots != null ? _slots.Length : 0;
+
+        // Pone un hechizo recién aprendido en el siguiente espacio libre (GDD 9).
+        // Devuelve su espacio (0 = tecla 1), o el que ya tenía si estaba puesto.
+        public int AddSpell(SpellData spell)
+        {
+            int existing = Array.IndexOf(_slots, spell);
+            if (existing >= 0)
+            {
+                return existing;
+            }
+
+            Array.Resize(ref _slots, _slots.Length + 1);
+            _slots[_slots.Length - 1] = spell;
+            return _slots.Length - 1;
+        }
+
         private void HandleSlot(int slot)
         {
             if (slot < 0 || slot >= _slots.Length || slot == SelectedSlot)

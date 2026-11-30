@@ -39,6 +39,10 @@ namespace Grimorio
                 case SpellEffect.Spark:
                     SparkEffect.Execute(spell, origin, target, _sparkMaterial);
                     break;
+
+                case SpellEffect.Arc:
+                    // El efecto (aturdir 4 s) llega en M4, iteración 5. De momento solo el ruido de lanzar.
+                    break;
             }
 
             OnSpellCast?.Invoke(spell, target);

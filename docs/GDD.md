@@ -525,6 +525,7 @@ Sin niveles, sin experiencia, sin puntos de habilidad, sin árbol, sin mejoras d
 
 - Autoguardado al aprender un hechizo y al alcanzar un objetivo.
 - `PlayerPrefs` en el MVP; JSON en `Application.persistentDataPath` en la versión 1.
+- Desde M4 (30/11/2026) se guardan los hechizos aprendidos (clave `Grimorio.LearnedSpells`, por nombre de asset). Al aprender uno sale el aviso "Hechizo aprendido: Arco · tecla 3" y va al siguiente espacio. Al volver a jugar se cargan en silencio y ningún autómata los vuelve a enseñar. Para repetir pruebas: menú **Grimorio → Borrar hechizos aprendidos**.
 
 ---
 

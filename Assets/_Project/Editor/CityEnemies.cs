@@ -21,6 +21,12 @@ namespace Grimorio.EditorTools
         private const float ARC_RANGE = 12f;
         private const float ARC_NOISE_RADIUS = 6f;
 
+        // Aviso de hechizo aprendido (píxeles a 1080p)
+        private const float TOAST_WIDTH = 1000f;
+        private const float TOAST_HEIGHT = 80f;
+        private const int TOAST_FONT_SIZE = 56;
+        private static readonly Color TOAST_COLOR = new Color(0.82f, 0.65f, 1f);
+
         // Cuerpo del Androide de seguridad provisional (cubos, GDD 13: "cápsulas con un visor")
         private const float ANDROID_HEIGHT = 1.9f;
         private const float ANDROID_RADIUS = 0.35f;
@@ -233,6 +239,9 @@ namespace Grimorio.EditorTools
                 SetReference(bar, "_tracker", study);
             }
 
+            // M4 iteración 4: grimorio con guardado y aviso al aprender
+            CreateGrimoire(player, study);
+
             DebugOverlay overlay = Object.FindAnyObjectByType<DebugOverlay>();
             if (overlay != null)
             {
@@ -243,6 +252,66 @@ namespace Grimorio.EditorTools
             GameObject rings = new GameObject("NoiseRings");
             NoiseRingView ringView = rings.AddComponent<NoiseRingView>();
             SetReference(ringView, "_lineMaterial", FlatMaterials.GetVertexColor("Debug_NoiseRing"));
+        }
+
+        private static void CreateGrimoire(PlayerMotor player, StudyTracker study)
+        {
+            Grimoire grimoire = player.gameObject.AddComponent<Grimoire>();
+            SetReference(grimoire, "_tracker", study);
+            SetReference(grimoire, "_spellcaster", player.GetComponent<PlayerSpellcaster>());
+
+            // Los hechizos que enseñan los autómatas de la escena son los que se pueden cargar
+            System.Collections.Generic.List<Object> learnable = new System.Collections.Generic.List<Object>();
+            foreach (StudySubject subject in Object.FindObjectsByType<StudySubject>())
+            {
+                SerializedObject serializedSubject = new SerializedObject(subject);
+                Object spell = serializedSubject.FindProperty("_spell").objectReferenceValue;
+                if (spell != null && !learnable.Contains(spell))
+                {
+                    learnable.Add(spell);
+                }
+            }
+            SerializedObject serialized = new SerializedObject(grimoire);
+            SerializedProperty array = serialized.FindProperty("_learnableSpells");
+            array.arraySize = learnable.Count;
+            for (int i = 0; i < learnable.Count; i++)
+            {
+                array.GetArrayElementAtIndex(i).objectReferenceValue = learnable[i];
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            CreateLearnedToast(grimoire);
+        }
+
+        // Texto centrado en la parte alta de la pantalla, dentro del HUD de la mira
+        private static void CreateLearnedToast(Grimoire grimoire)
+        {
+            GameObject hud = GameObject.Find("HUD");
+            if (hud == null)
+            {
+                Debug.LogWarning("Grimorio: no hay HUD; el aviso de hechizo aprendido no se crea.");
+                return;
+            }
+
+            GameObject toastObject = new GameObject("SpellLearnedToast");
+            toastObject.transform.SetParent(hud.transform, false);
+            RectTransform rect = toastObject.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.78f);
+            rect.sizeDelta = new Vector2(TOAST_WIDTH, TOAST_HEIGHT);
+
+            UnityEngine.UI.Text text = toastObject.AddComponent<UnityEngine.UI.Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = TOAST_FONT_SIZE;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = TOAST_COLOR;
+            text.raycastTarget = false;
+            UnityEngine.UI.Outline outline = toastObject.AddComponent<UnityEngine.UI.Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            SpellLearnedToast toast = toastObject.AddComponent<SpellLearnedToast>();
+            SetReference(toast, "_grimoire", grimoire);
+            SetReference(toast, "_text", text);
         }
 
         // Cuerpo blanco de robot asistente con articulaciones oscuras y visor cian al frente (+Z)

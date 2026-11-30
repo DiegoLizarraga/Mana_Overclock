@@ -27,8 +27,8 @@ Desde el 25/11/2026 el agente **controla el editor abierto con el Unity CLI** (p
 | Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `ControlScheme`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay`, `RainController`, `EnemyStats`, `PatrolRoute`, `EnemyBrain` · editor: `BootstrapSceneBuilder`, `CitySceneBuilder` (+ `CityFacades`, `CityProps`, `CityAtmosphere`, `TowerInterior`, `CityEnemies`), `FlatMaterials`, `BoxBatch`. Escenas: `Bootstrap` (pruebas) y `Ciudad` (El Recinto) |
 | Paquete añadido | AI Navigation 2.0.17 (`com.unity.ai.navigation`): NavMeshSurface para hornear el NavMesh de la ciudad (26/11/2026) |
 | Documento actual | **GDD v0.4 aprobado (25/11/2026)**: fusión con "Arcanista urbano". Ciudad de neón, autómatas de Vértice, magia contra máquina, protagonista adolescente con capucha gris, estilo low-poly |
-| Siguiente tarea | M4, iteración 4: grimorio y guardado (Arco al espacio 3, `PlayerPrefs`) |
-| Orden de M4 (aprobado 30/11/2026) | 1) el androide ejecuta Arco ✅ · 2) barra de estudio ✅ (`StudyTracker`) · 3) UI de la barra ✅ · 4) grimorio y guardado · 5) Arco básico del jugador (aturdir 4 s) · 6) ajuste y cierre |
+| Siguiente tarea | M4, iteración 5: Arco básico del jugador (aturdir 4 s) |
+| Orden de M4 (aprobado 30/11/2026) | 1) el androide ejecuta Arco ✅ · 2) barra de estudio ✅ (`StudyTracker`) · 3) UI de la barra ✅ · 4) grimorio y guardado ✅ (`Grimoire`, menú Grimorio → Borrar hechizos aprendidos) · 5) Arco básico del jugador (aturdir 4 s) · 6) ajuste y cierre |
 | Opciones provisionales | F2 calidad Baja/Media/Alta (niveles de Unity con su asset de URP en `_Project/Settings/Quality`, creados por `GraphicsQualitySetup`) · F3 día/noche (`DayNightController`, valores en `Data/EnvironmentConfig`). Menú de opciones en M8 |
 | Orden de M3 (aprobado 27/11/2026) | 1) maná ✅ · 2) lanzar hechizos ✅ · 3) Susurro ✅ · 4) Chispa ✅ · 5) ajuste y cierre ✅ |
 | Orden de M2 (aprobado 26/11/2026) | 1) patrulla ✅ · 2) visibilidad del jugador ✅ · 3) visión con gizmos (10 Hz) ✅ · 4) detección y estados con persecución ✅ · 5) oído y `NoiseSystem` ✅ · 6) ajuste y cierre ✅ |
