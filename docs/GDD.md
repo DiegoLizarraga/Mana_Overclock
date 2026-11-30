@@ -438,6 +438,13 @@ Seis en la versión 1. Cada uno con al menos tres usos distintos, y todos con al
 - Durante el aviso y la descarga no se mueve. El destello ilumina, así que si estás cerca **te delata**.
 - En M4 no hace daño. El daño llega en M5.
 
+**Cómo se mide el estudio** (M4 iteración 2; valores en `PlayerConfig`: 12 m, 4 s, se conserva el 50 %)
+
+- "En pantalla" significa dentro del encuadre de la cámara **y sin muros entre la cámara y el pecho del autómata**. Ver su silueta a través de una pared no cuenta.
+- La barra baja a la mitad **cada vez que un autómata empieza a verte**, no de forma continua.
+- El progreso se acumula entre provocaciones: dejar de mirar no lo borra.
+- Si varios autómatas enseñan algo nuevo, se estudia el que cumple las condiciones, o si no el más cercano.
+
 ### 7.2 Combinaciones (versión 1.1, gratis si sobra tiempo)
 
 | Combinación | Resultado |

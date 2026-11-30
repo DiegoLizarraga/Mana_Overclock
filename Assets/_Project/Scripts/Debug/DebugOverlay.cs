@@ -79,10 +79,12 @@ namespace Grimorio
             int sensorLines = _perception != null ? _perception.Sensors.Count : 0;
             PlayerMana mana = _motor.GetComponent<PlayerMana>();
             PlayerSpellcaster spells = _motor.GetComponent<PlayerSpellcaster>();
+            StudyTracker study = _motor.GetComponent<StudyTracker>();
             float height = PANEL_HEIGHT + (_visibility != null ? EXTRA_LINE_HEIGHT * 3f : 0f)
                            + (mana != null ? EXTRA_LINE_HEIGHT : 0f)
                            + (spells != null && spells.SelectedSpell != null ? EXTRA_LINE_HEIGHT : 0f)
                            + (_quality != null || _dayNight != null ? EXTRA_LINE_HEIGHT : 0f)
+                           + (study != null ? EXTRA_LINE_HEIGHT : 0f)
                            + sensorLines * EXTRA_LINE_HEIGHT;
             Rect panel = new Rect(MARGIN, MARGIN, PANEL_WIDTH, height);
             GUI.Box(panel, GUIContent.none);
@@ -120,6 +122,13 @@ namespace Grimorio
                 string time = _dayNight != null ? (_dayNight.IsDay ? "día" : "noche") : "-";
                 GUILayout.Label($"Calidad: {quality} (F2) · Hora: {time} (F3)", _labelStyle);
             }
+            if (study != null)
+            {
+                string subject = study.CurrentSubject != null
+                    ? $"{study.CurrentSubject.Spell.DisplayName} {study.CurrentSeconds:0.0} s · {GetStudyLabel(study.CurrentStatus)}"
+                    : "nada nuevo que aprender";
+                GUILayout.Label($"Estudio: {subject}", _labelStyle);
+            }
             if (_perception != null)
             {
                 foreach (VisionSensor sensor in _perception.Sensors)
@@ -149,6 +158,19 @@ namespace Grimorio
                 EnemyBrain.State.Alert => "ALERTA",
                 EnemyBrain.State.Search => "BÚSQUEDA",
                 _ => "patrulla",
+            };
+        }
+
+        private static string GetStudyLabel(StudyTracker.Status status)
+        {
+            return status switch
+            {
+                StudyTracker.Status.Studying => "ESTUDIANDO",
+                StudyTracker.Status.NotPerforming => "no ejecuta el hechizo",
+                StudyTracker.Status.TooFar => "demasiado lejos",
+                StudyTracker.Status.OffScreen => "fuera de pantalla o tapado",
+                StudyTracker.Status.Seen => "te ven",
+                _ => "-",
             };
         }
 

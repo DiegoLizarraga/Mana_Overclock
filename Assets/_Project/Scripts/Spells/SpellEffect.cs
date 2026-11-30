@@ -5,5 +5,6 @@ namespace Grimorio
     {
         Spark,     // Chispa: proyectil de luz y ruido
         Whisper,   // Susurro: ruido en un punto exacto
+        Arc,       // Arco: descarga que aturde (efecto del jugador en M4, iteración 5)
     }
 }

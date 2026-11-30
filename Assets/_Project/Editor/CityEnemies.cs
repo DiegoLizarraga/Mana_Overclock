@@ -15,6 +15,12 @@ namespace Grimorio.EditorTools
         private const string SECURITY_STATS_PATH = "Assets/_Project/Data/EnemyStats_Security.asset";
         private const int IGNORE_RAYCAST_LAYER = 2;   // capa integrada de Unity
 
+        // Arco (GDD 7): valores iniciales del asset; después se ajustan en el propio asset
+        private const string ARC_SPELL_PATH = "Assets/_Project/Data/Spell_Arco.asset";
+        private const float ARC_COST = 14f;
+        private const float ARC_RANGE = 12f;
+        private const float ARC_NOISE_RADIUS = 6f;
+
         // Cuerpo del Androide de seguridad provisional (cubos, GDD 13: "cápsulas con un visor")
         private const float ANDROID_HEIGHT = 1.9f;
         private const float ANDROID_RADIUS = 0.35f;
@@ -129,6 +135,12 @@ namespace Grimorio.EditorTools
             SetReference(arc, "_stats", stats);
             SetReference(arc, "_batonLight", batonLight);
             SetReference(brain, "_arc", arc);
+
+            // M4 iteración 2: se puede estudiar mientras ejecuta Arco (GDD 7.1)
+            StudySubject subject = android.AddComponent<StudySubject>();
+            SetReference(subject, "_spell", BootstrapSceneBuilder.GetOrCreateSpell(ARC_SPELL_PATH, "Arco", SpellEffect.Arc,
+                ARC_COST, ARC_RANGE, ARC_NOISE_RADIUS));
+            SetReference(subject, "_performer", arc);
         }
 
         // Porra al frente de la mano derecha, con su luz en la punta (cuenta en tu visibilidad)
@@ -190,6 +202,11 @@ namespace Grimorio.EditorTools
             GameObject managerObject = new GameObject("PerceptionManager");
             PerceptionManager manager = managerObject.AddComponent<PerceptionManager>();
             SetReference(manager, "_player", player.GetComponent<PlayerVisibility>());
+
+            // M4 iteración 2: la barra de estudio necesita saber si algún autómata te ve
+            StudyTracker study = player.gameObject.AddComponent<StudyTracker>();
+            SetReference(study, "_config", AssetDatabase.LoadAssetAtPath<PlayerConfig>(BootstrapSceneBuilder.CONFIG_PATH));
+            SetReference(study, "_perception", manager);
 
             DebugOverlay overlay = Object.FindAnyObjectByType<DebugOverlay>();
             if (overlay != null)

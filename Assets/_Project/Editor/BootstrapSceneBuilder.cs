@@ -247,7 +247,7 @@ namespace Grimorio.EditorTools
 
         // Crea el asset del hechizo con los valores del GDD 7 solo la primera vez;
         // después se respetan los ajustes hechos a mano en el asset
-        private static SpellData GetOrCreateSpell(string path, string displayName, SpellEffect effect, float cost, float range,
+        internal static SpellData GetOrCreateSpell(string path, string displayName, SpellEffect effect, float cost, float range,
             float effectNoiseRadius)
         {
             SpellData spell = AssetDatabase.LoadAssetAtPath<SpellData>(path);

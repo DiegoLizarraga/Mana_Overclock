@@ -91,6 +91,18 @@ namespace Grimorio
                  "con la vista en su posición normal se apunta en horizontal")]
         [SerializeField, Range(0f, 60f)] private float _aimPitchOffset = 20f;
 
+        [Header("Estudiar hechizos (GDD 7.1)")]
+        [Tooltip("Distancia máxima (m) al autómata para poder estudiarlo")]
+        [SerializeField, Min(0f)] private float _studyRange = 12f;
+        [Tooltip("Segundos acumulados de observación para aprender el hechizo")]
+        [SerializeField, Min(0.1f)] private float _studyTime = 4f;
+        [Tooltip("Parte de la barra que se conserva si te detectan (0.5 = se vacía a la mitad)")]
+        [SerializeField, Range(0f, 1f)] private float _studyKeptOnDetection = 0.5f;
+
+        public float StudyRange => _studyRange;
+        public float StudyTime => _studyTime;
+        public float StudyKeptOnDetection => _studyKeptOnDetection;
+
         public float AimPitchOffset => _aimPitchOffset;
         public float CastNoiseRadius => _castNoiseRadius;
         public float CastInterval => _castInterval;
