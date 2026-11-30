@@ -136,7 +136,9 @@ namespace Grimorio
                     string sees = sensor.CanSeePlayer ? "TE VE" : "no te ve";
                     EnemyBrain brain = sensor.GetComponent<EnemyBrain>();
                     DetectionMeter meter = sensor.GetComponent<DetectionMeter>();
-                    string state = brain != null ? GetStateLabel(brain.CurrentState) : "-";
+                    string state = brain == null ? "-"
+                        : brain.IsStunned ? $"ATURDIDO {brain.StunRemaining:0.0} s ({GetStateLabel(brain.CurrentState)})"
+                        : GetStateLabel(brain.CurrentState);
                     string detection = meter != null ? $"{meter.Value:0}" : "-";
                     HearingSensor hearing = sensor.GetComponent<HearingSensor>();
                     string heard = hearing != null && hearing.LastHeardTime >= 0f && Time.time - hearing.LastHeardTime < RECENT_SECONDS

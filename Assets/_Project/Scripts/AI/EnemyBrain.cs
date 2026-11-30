@@ -43,11 +43,47 @@ namespace Grimorio
         private Vector3 _searchCenter;
         private bool _finalStrikeDone;
         private bool _wasStriking;
+        private float _stunnedUntil = -1f;
 
         public State CurrentState { get; private set; } = State.Patrol;
         public bool IsPausing => _isWaiting;
         public int RouteIndex => _routeIndex;
         public EnemyArcStrike Arc => _arc;
+        // Aturdido (GDD 6.4): no se mueve ni ataca, pero sigue viendo y oyendo
+        public bool IsStunned => Time.time < _stunnedUntil;
+        public float StunRemaining => Mathf.Max(0f, _stunnedUntil - Time.time);
+
+        // Lo llama el Arco del jugador. Un segundo aturdimiento no acorta el que ya lleva.
+        public void Stun(float seconds)
+        {
+            _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + seconds);
+            _agent.isStopped = true;
+            _agent.velocity = Vector3.zero;
+            _isWaiting = false;
+            if (_arc != null)
+            {
+                // Aturdido no ejecuta Arco: se corta la descarga y no se puede estudiar
+                _arc.SetEnergized(false);
+            }
+        }
+
+        private void UpdateStun()
+        {
+            _agent.isStopped = true;
+            _agent.velocity = Vector3.zero;
+            if (_arc != null && _arc.IsEnergized)
+            {
+                _arc.SetEnergized(false);
+            }
+        }
+
+        // Al despertar sigue en el estado en el que esté (Alerta, Sospecha...) desde donde se quedó
+        private void RecoverFromStun()
+        {
+            _stunnedUntil = -1f;
+            _wasStriking = false;
+            Enter(CurrentState);
+        }
 
         private void Awake()
         {
@@ -136,6 +172,16 @@ namespace Grimorio
             if (_vision.CanSeePlayer)
             {
                 _interestPoint = _vision.LastSeenPosition;
+            }
+
+            if (_stunnedUntil >= 0f)
+            {
+                if (IsStunned)
+                {
+                    UpdateStun();
+                    return;
+                }
+                RecoverFromStun();
             }
 
             float detection = _meter.Value;

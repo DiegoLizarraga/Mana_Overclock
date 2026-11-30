@@ -32,6 +32,11 @@ namespace Grimorio
         [SerializeField, Min(0f)] private float _impactLightDuration = 4f;
         [SerializeField] private Color _lightColor = new Color(1f, 0.78f, 0.35f);
 
+        [Header("Aturdir (Arco)")]
+        [Tooltip("Segundos que queda aturdido el autómata alcanzado")]
+        [SerializeField, Min(0f)] private float _stunDuration = 4f;
+
+        public float StunDuration => _stunDuration;
         public string DisplayName => _displayName;
         public float ProjectileSpeed => _projectileSpeed;
         public float FlightLightIntensity => _flightLightIntensity;

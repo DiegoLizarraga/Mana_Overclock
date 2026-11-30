@@ -20,6 +20,8 @@ namespace Grimorio.EditorTools
         private const float CROSSHAIR_SIZE = 10f;   // píxeles a 1080p
         private static readonly Color SPARK_COLOR = new Color(1f, 0.78f, 0.35f);
         private const float SPARK_EMISSION = 3f;
+        private static readonly Color ARC_COLOR = new Color(0.45f, 0.75f, 1f);
+        private const float ARC_EMISSION = 4f;
         private const string SCENE_PATH = SCENES_FOLDER + "/Bootstrap.unity";
 
         // Geometría de la escena de pruebas (es escenario, no números de diseño del juego)
@@ -231,6 +233,7 @@ namespace Grimorio.EditorTools
             SpellCaster caster = player.AddComponent<SpellCaster>();
             SetReference(caster, "_config", config);
             SetReference(caster, "_sparkMaterial", FlatMaterials.GetEmissive("Spell_Spark", SPARK_COLOR, SPARK_EMISSION));
+            SetReference(caster, "_arcMaterial", FlatMaterials.GetEmissive("Spell_Arc", ARC_COLOR, ARC_EMISSION));
             PlayerSpellcaster spellcaster = player.AddComponent<PlayerSpellcaster>();
             SetReference(spellcaster, "_config", config);
             SetReference(spellcaster, "_input", input);

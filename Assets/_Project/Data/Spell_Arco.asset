@@ -20,7 +20,8 @@ MonoBehaviour:
   _effectNoiseIntensity: 0.5
   _projectileSpeed: 25
   _flightLightIntensity: 6
-  _impactLightIntensity: 15
-  _impactLightRange: 10
-  _impactLightDuration: 4
-  _lightColor: {r: 1, g: 0.78, b: 0.35, a: 1}
+  _impactLightIntensity: 20
+  _impactLightRange: 8
+  _impactLightDuration: 0.5
+  _lightColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+  _stunDuration: 4

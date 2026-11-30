@@ -408,6 +408,13 @@ Seis en la versión 1. Cada uno con al menos tres usos distintos, y todos con al
 - **Intervalo mínimo:** 0.3 s entre lanzamientos, para que no se pueda disparar en ráfaga con el mismo clic.
 - El clic derecho para apuntar con más precisión queda para cuando haga falta (Arco, Salto).
 
+**Arco del jugador en M4** (añadido el 30/11/2026; valores en `Spell_Arco`)
+
+- Descarga **instantánea** desde las manos hasta el punto de la mira (12 m). Se ve un rayo azul quebrado durante 0.15 s.
+- Si alcanza a un autómata, queda **Aturdido 4 s**: no se mueve ni descarga su porra, pero **sigue viendo y oyendo**. Mientras está aturdido no ejecuta Arco, así que no se puede estudiar.
+- Al despertar sigue en el estado en el que estaba (si te perseguía, te sigue persiguiendo).
+- Donde impacta hay un destello azul de 0.5 s y un ruido de 6 m.
+
 **Reglas de Salto**
 
 - Nunca atraviesa geometría sólida: muros, suelos y techos. Sí atraviesa cristal, rejas y barreras láser.

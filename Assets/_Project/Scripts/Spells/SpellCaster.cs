@@ -12,6 +12,8 @@ namespace Grimorio
         [SerializeField] private PlayerConfig _config;
         [Tooltip("Material brillante del proyectil de Chispa")]
         [SerializeField] private Material _sparkMaterial;
+        [Tooltip("Material brillante del rayo de Arco")]
+        [SerializeField] private Material _arcMaterial;
 
         public event Action<SpellData, Vector3> OnSpellCast;
 
@@ -41,7 +43,7 @@ namespace Grimorio
                     break;
 
                 case SpellEffect.Arc:
-                    // El efecto (aturdir 4 s) llega en M4, iteración 5. De momento solo el ruido de lanzar.
+                    ArcEffect.Execute(spell, origin, target, _arcMaterial, gameObject);
                     break;
             }
 
