@@ -28,6 +28,8 @@ namespace Grimorio
         [SerializeField] private DetectionMeter _meter;
         [Tooltip("Opcional: si se asigna, reacciona a los ruidos que oye")]
         [SerializeField] private HearingSensor _hearing;
+        [Tooltip("Opcional: el hechizo que ejecuta en Alerta (Androide de seguridad: Arco)")]
+        [SerializeField] private EnemyArcStrike _arc;
 
         private NavMeshAgent _agent;
         // Último sitio donde te vio o te oyó: a donde va al sospechar y alrededor de donde busca
@@ -39,10 +41,13 @@ namespace Grimorio
         private float _lostSightAt;
         private float _searchEndsAt;
         private Vector3 _searchCenter;
+        private bool _finalStrikeDone;
+        private bool _wasStriking;
 
         public State CurrentState { get; private set; } = State.Patrol;
         public bool IsPausing => _isWaiting;
         public int RouteIndex => _routeIndex;
+        public EnemyArcStrike Arc => _arc;
 
         private void Awake()
         {
@@ -162,6 +167,12 @@ namespace Grimorio
         {
             CurrentState = state;
             GameEvents.ReportAlert(this, state == State.Alert);
+            if (_arc != null)
+            {
+                // La porra solo está cargada mientras te persigue (GDD 8)
+                _arc.SetEnergized(state == State.Alert);
+            }
+            _wasStriking = false;
             _isWaiting = false;
             _agent.isStopped = false;
             _agent.stoppingDistance = 0f;
@@ -184,6 +195,7 @@ namespace Grimorio
                     _agent.speed = _stats.ChaseSpeed;
                     _agent.stoppingDistance = _stats.CatchDistance;
                     _lostSightAt = -1f;
+                    _finalStrikeDone = false;
                     MoveTo(_interestPoint, true);
                     break;
 
@@ -253,24 +265,73 @@ namespace Grimorio
         // Te persigue mientras te ve; si te pierde, va a tu último punto y luego busca
         private void UpdateAlert()
         {
+            // Mientras avisa y descarga Arco se queda quieto mirando al objetivo
+            if (_arc != null && _arc.IsStriking)
+            {
+                _wasStriking = true;
+                _agent.isStopped = true;
+                _agent.velocity = Vector3.zero;
+                FaceTowards(_interestPoint);
+                return;
+            }
+            if (_wasStriking)
+            {
+                _wasStriking = false;
+                _agent.isStopped = false;
+                if (_finalStrikeDone)
+                {
+                    // Ya descargó en tu último punto conocido: ahora te busca
+                    Enter(State.Search);
+                    return;
+                }
+            }
+
             if (_vision.CanSeePlayer)
             {
                 _lostSightAt = -1f;
                 ApproachVisiblePlayer();
+                if (_arc != null)
+                {
+                    _arc.TryStrike(_interestPoint);
+                }
                 return;
             }
 
             if (_lostSightAt < 0f)
             {
                 _lostSightAt = Time.time;
+                _finalStrikeDone = false;
                 _agent.isStopped = false;
                 _agent.stoppingDistance = 0f;
                 MoveTo(_interestPoint, true);
             }
 
-            if (HasArrived() || Time.time - _lostSightAt >= _stats.AlertLoseTime)
+            if (HasArrived())
+            {
+                // Al llegar a donde te perdió descarga una vez allí antes de buscarte (GDD 7.1)
+                if (!_finalStrikeDone && _arc != null && _arc.TryStrike(_interestPoint, true))
+                {
+                    _finalStrikeDone = true;
+                    return;
+                }
+                Enter(State.Search);
+                return;
+            }
+
+            if (Time.time - _lostSightAt >= _stats.AlertLoseTime)
             {
                 Enter(State.Search);
+            }
+        }
+
+        private void FaceTowards(Vector3 point)
+        {
+            Vector3 direction = point - transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                    Quaternion.LookRotation(direction), _stats.AngularSpeed * Time.deltaTime);
             }
         }
 

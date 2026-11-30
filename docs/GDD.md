@@ -428,6 +428,16 @@ Seis en la versión 1. Cada uno con al menos tres usos distintos, y todos con al
 
 **Consecuencia de diseño:** el jugador *quiere* que lo persigan, pero no que lo atrapen. Ese es el tono de todo el juego.
 
+**Aclaraciones (30/11/2026, M4):** "sin estar detectado" significa que **ningún autómata te ve en ese momento** (decisión 20). Al principio tienes Chispa y Susurro en los espacios 1 y 2; el primer hechizo que se aprende es **Arco** y va al espacio 3.
+
+**Cómo ejecuta Arco el Androide de seguridad** (valores en `EnemyStats`)
+
+- Mientras está en **Alerta**, su porra está cargada: brilla en azul eléctrico. Todo ese tiempo cuenta como "ejecutando Arco" para el estudio.
+- Si su objetivo está a **2.5 m** o menos, descarga: **0.7 s de aviso** (la porra se para y parpadea cada vez más fuerte) y después un destello de 0.25 s con un ruido de 6 m. Entre descargas espera 2 s.
+- Si te pierde de vista y llega a tu último punto conocido, **descarga allí una vez** antes de pasar a Búsqueda. Es la oportunidad de estudiarlo desde un escondite.
+- Durante el aviso y la descarga no se mueve. El destello ilumina, así que si estás cerca **te delata**.
+- En M4 no hace daño. El daño llega en M5.
+
 ### 7.2 Combinaciones (versión 1.1, gratis si sobra tiempo)
 
 | Combinación | Resultado |
@@ -727,6 +737,8 @@ Equivalencia con el plan Arcanista urbano: su "greybox" son M1–M5 y su "vertic
 | 17 | ¿Qué es El Recinto? | **Un distrito de 4 × 4 manzanas** (~170 × 170 m) con la torre de Vértice en el centro, en vez de solo la planta baja de la torre *(pedido por el usuario 25/11/2026)* |
 | 18 | ¿Cámara y controles? | **Cámara siempre a la espalda** y **WASD relativo al personaje** (A/D giran). Vista en primera persona **pendiente, para más adelante** *(pedido por el usuario 25/11/2026)* |
 | 19 | ¿Opciones de día/noche y calidad? | **Sí**: F3 día/noche y F2 calidad Baja/Media/Alta, provisionales hasta el menú de M8 (12) *(pedido por el usuario 27/11/2026)* |
+| 20 | ¿Qué es "sin estar detectado" al estudiar (7.1)? | **Que ningún autómata te vea en ese momento.** Que te persiga no basta para impedir el estudio: el bucle es provocar, esconderse y mirar *(aprobado 30/11/2026)* |
+| 21 | ¿Qué hechizo se aprende en M4? | **Arco**, del Androide de seguridad, el único autómata de la escena. En M4 Arco solo aturde 4 s; el resto de sus usos llega en M7 *(aprobado 30/11/2026)* |
 
 ---
 

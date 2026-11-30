@@ -132,7 +132,10 @@ namespace Grimorio
                     HearingSensor hearing = sensor.GetComponent<HearingSensor>();
                     string heard = hearing != null && hearing.LastHeardTime >= 0f && Time.time - hearing.LastHeardTime < RECENT_SECONDS
                         ? " · TE OYE" : "";
-                    GUILayout.Label($"{sensor.name}: {state} · {detection}/100 · {sees}{heard} ({sensor.DistanceToPlayer:0}/{sensor.CurrentRange:0} m)", _labelStyle);
+                    EnemyArcStrike arc = brain != null ? brain.Arc : null;
+                    string arcLabel = arc == null || !arc.IsEnergized ? ""
+                        : arc.IsStriking ? " · ARCO: ¡descarga!" : " · ARCO cargado";
+                    GUILayout.Label($"{sensor.name}: {state} · {detection}/100 · {sees}{heard}{arcLabel} ({sensor.DistanceToPlayer:0}/{sensor.CurrentRange:0} m)", _labelStyle);
                 }
             }
             GUILayout.EndArea();

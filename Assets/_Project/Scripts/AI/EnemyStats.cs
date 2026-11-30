@@ -88,6 +88,38 @@ namespace Grimorio
         [Tooltip("Diferencia de altura (m) a partir de la cual el ruido es de otra planta y no se oye")]
         [SerializeField, Min(0f)] private float _maxHearingHeightDifference = 2.5f;
 
+        [Header("Hechizo que ejecuta: Arco (GDD 7.1 y 8)")]
+        [Tooltip("Si su objetivo está a esta distancia (m) o menos, descarga la porra")]
+        [SerializeField, Min(0f)] private float _strikeRange = 2.5f;
+        [Tooltip("Segundos de aviso antes de la descarga (regla de oro: 0.6–0.9 s)")]
+        [SerializeField, Min(0f)] private float _strikeTelegraph = 0.7f;
+        [Tooltip("Segundos que dura el destello de la descarga")]
+        [SerializeField, Min(0f)] private float _strikeDuration = 0.25f;
+        [Tooltip("Segundos mínimos entre una descarga y la siguiente")]
+        [SerializeField, Min(0f)] private float _strikeCooldown = 2f;
+        [Tooltip("Radio (m) del ruido de la descarga")]
+        [SerializeField, Min(0f)] private float _strikeNoiseRadius = 6f;
+        [Tooltip("Intensidad de la luz de la porra cargada (en Alerta)")]
+        [SerializeField, Min(0f)] private float _batonGlowIntensity = 1.5f;
+        [Tooltip("Intensidad máxima del parpadeo durante el aviso")]
+        [SerializeField, Min(0f)] private float _batonTelegraphIntensity = 6f;
+        [Tooltip("Intensidad del destello de la descarga (una farola es 30)")]
+        [SerializeField, Min(0f)] private float _strikeFlashIntensity = 20f;
+        [Tooltip("Alcance (m) de la luz de la porra")]
+        [SerializeField, Min(0f)] private float _batonLightRange = 5f;
+        [SerializeField] private Color _arcColor = new Color(0.45f, 0.75f, 1f);
+
+        public float StrikeRange => _strikeRange;
+        public float StrikeTelegraph => _strikeTelegraph;
+        public float StrikeDuration => _strikeDuration;
+        public float StrikeCooldown => _strikeCooldown;
+        public float StrikeNoiseRadius => _strikeNoiseRadius;
+        public float BatonGlowIntensity => _batonGlowIntensity;
+        public float BatonTelegraphIntensity => _batonTelegraphIntensity;
+        public float StrikeFlashIntensity => _strikeFlashIntensity;
+        public float BatonLightRange => _batonLightRange;
+        public Color ArcColor => _arcColor;
+
         public float HearingMultiplier => _hearingMultiplier;
         public float WallAttenuation => _wallAttenuation;
         public float MaxHearingHeightDifference => _maxHearingHeightDifference;

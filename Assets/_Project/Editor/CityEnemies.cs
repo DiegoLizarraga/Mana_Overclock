@@ -22,6 +22,9 @@ namespace Grimorio.EditorTools
         private static readonly Color ANDROID_JOINTS = new Color(0.18f, 0.19f, 0.22f);
         private static readonly Color ANDROID_VISOR = new Color(0.25f, 0.9f, 1f);
         private const float ANDROID_VISOR_EMISSION = 2f;
+        private static readonly Vector3 BATON_POSITION = new Vector3(0.33f, 0.86f, 0.22f);
+        private static readonly Vector3 BATON_SIZE = new Vector3(0.05f, 0.05f, 0.42f);
+        private const float BATON_EMISSION = 1.5f;
 
         // Primera ruta: rodea la manzana del parque junto al cruce de inicio, por dentro del bordillo
         private static readonly Vector3[] PARK_ROUTE =
@@ -119,6 +122,32 @@ namespace Grimorio.EditorTools
             SetReference(brain, "_hearing", hearing);
 
             BuildAndroidBody(android.transform);
+
+            // M4 iteración 1: ejecuta Arco con una porra eléctrica en la mano derecha
+            Light batonLight = BuildBaton(android.transform, stats);
+            EnemyArcStrike arc = android.AddComponent<EnemyArcStrike>();
+            SetReference(arc, "_stats", stats);
+            SetReference(arc, "_batonLight", batonLight);
+            SetReference(brain, "_arc", arc);
+        }
+
+        // Porra al frente de la mano derecha, con su luz en la punta (cuenta en tu visibilidad)
+        private static Light BuildBaton(Transform android, EnemyStats stats)
+        {
+            Material baton = FlatMaterials.GetEmissive("Enemy_Baton", stats.ArcColor, BATON_EMISSION);
+            Part(android, "Baton", BATON_POSITION, BATON_SIZE, baton);
+
+            GameObject lightObject = new GameObject("BatonLight");
+            lightObject.transform.SetParent(android, false);
+            lightObject.transform.localPosition = BATON_POSITION + new Vector3(0f, 0f, BATON_SIZE.z / 2f);
+            Light light = lightObject.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = stats.ArcColor;
+            light.range = stats.BatonLightRange;
+            light.shadows = LightShadows.None;
+            light.enabled = false;
+            lightObject.AddComponent<DynamicLight>();
+            return light;
         }
 
         // Barra de detección sobre la cabeza (fondo oscuro y relleno de color)
