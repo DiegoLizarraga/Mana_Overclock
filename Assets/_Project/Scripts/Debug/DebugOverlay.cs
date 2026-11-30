@@ -30,6 +30,9 @@ namespace Grimorio
 
         private bool _visible;
         private GUIStyle _labelStyle;
+
+        // Lo oculta otra pantalla que va encima (la de controles) sin cambiar si está activado con F1
+        public bool Suppressed { get; set; }
         private GraphicsQuality _quality;
         private DayNightController _dayNight;
 
@@ -65,7 +68,7 @@ namespace Grimorio
 
         private void OnGUI()
         {
-            if (!_visible)
+            if (!_visible || Suppressed)
             {
                 return;
             }

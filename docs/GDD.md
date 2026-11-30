@@ -626,6 +626,10 @@ Los distintivos no dan poder. Dan **una razón para repetir la partida**, que es
 | Barra de estudio | Sobre el autómata observado | Solo durante la observación. Morada, encima de la de detección; se queda 1.5 s más apagada al pausarse. Conserva su tamaño en pantalla a partir de 5 m *(M4, 30/11/2026)* |
 | Objetivo actual | Arriba izquierda, una línea | Sin minimapa |
 
+### Pantalla de controles (añadida el 30/11/2026, a petición del usuario)
+
+Al empezar la partida aparece una pantalla con el título, dos consejos ("muévete en la oscuridad", "provoca y observa para aprender") y la lista de controles. El juego queda **en pausa** mientras se ve. **Enter, Espacio o Esc** la cierran y **H** la vuelve a abrir en cualquier momento.
+
 ### Opciones (provisionales hasta el menú de M8)
 
 | Tecla | Opción | Qué cambia |
@@ -754,6 +758,7 @@ Equivalencia con el plan Arcanista urbano: su "greybox" son M1–M5 y su "vertic
 | 19 | ¿Opciones de día/noche y calidad? | **Sí**: F3 día/noche y F2 calidad Baja/Media/Alta, provisionales hasta el menú de M8 (12) *(pedido por el usuario 27/11/2026)* |
 | 20 | ¿Qué es "sin estar detectado" al estudiar (7.1)? | **Que ningún autómata te vea en ese momento.** Que te persiga no basta para impedir el estudio: el bucle es provocar, esconderse y mirar *(aprobado 30/11/2026)* |
 | 21 | ¿Qué hechizo se aprende en M4? | **Arco**, del Androide de seguridad, el único autómata de la escena. En M4 Arco solo aturde 4 s; el resto de sus usos llega en M7 *(aprobado 30/11/2026)* |
+| 22 | ¿Cómo aprende los controles un jugador nuevo? | **Pantalla de controles al empezar**, en pausa, con H para volver a verla *(pedido por el usuario 30/11/2026)* |
 
 ---
 

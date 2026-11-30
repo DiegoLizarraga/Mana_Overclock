@@ -18,6 +18,8 @@ namespace Grimorio
         public event Action<int> OnSlotPressed;   // 0 = tecla 1
         public event Action OnQualityCyclePressed;   // F2: calidad gráfica (provisional, menú en M8)
         public event Action OnTimeOfDayPressed;      // F3: día / noche (provisional, menú en M8)
+        public event Action OnHelpPressed;           // H: ver los controles
+        public event Action OnConfirmPressed;        // Enter, Espacio o Esc: cerrar la pantalla de controles
 
         private InputAction _move;
         private InputAction _look;
@@ -27,6 +29,8 @@ namespace Grimorio
         private InputAction _cast;
         private InputAction _qualityCycle;
         private InputAction _timeOfDay;
+        private InputAction _help;
+        private InputAction _confirm;
         private InputAction[] _slots;
         private Action<InputAction.CallbackContext>[] _slotHandlers;
 
@@ -66,6 +70,14 @@ namespace Grimorio
             _qualityCycle = new InputAction("QualityCycle", InputActionType.Button, "<Keyboard>/f2");
             _timeOfDay = new InputAction("TimeOfDay", InputActionType.Button, "<Keyboard>/f3");
 
+            // Pantalla de controles
+            _help = new InputAction("Help", InputActionType.Button, "<Keyboard>/h");
+            _confirm = new InputAction("Confirm", InputActionType.Button);
+            _confirm.AddBinding("<Keyboard>/enter");
+            _confirm.AddBinding("<Keyboard>/numpadEnter");
+            _confirm.AddBinding("<Keyboard>/space");
+            _confirm.AddBinding("<Keyboard>/escape");
+
             _slots = new InputAction[SLOT_KEYS.Length];
             _slotHandlers = new Action<InputAction.CallbackContext>[SLOT_KEYS.Length];
             for (int i = 0; i < SLOT_KEYS.Length; i++)
@@ -84,6 +96,10 @@ namespace Grimorio
             _cast.performed += HandleCastPerformed;
             _qualityCycle.performed += HandleQualityCyclePerformed;
             _timeOfDay.performed += HandleTimeOfDayPerformed;
+            _help.performed += HandleHelpPerformed;
+            _confirm.performed += HandleConfirmPerformed;
+            _help.Enable();
+            _confirm.Enable();
             for (int i = 0; i < _slots.Length; i++)
             {
                 _slots[i].performed += _slotHandlers[i];
@@ -108,6 +124,10 @@ namespace Grimorio
             _cast.performed -= HandleCastPerformed;
             _qualityCycle.performed -= HandleQualityCyclePerformed;
             _timeOfDay.performed -= HandleTimeOfDayPerformed;
+            _help.performed -= HandleHelpPerformed;
+            _confirm.performed -= HandleConfirmPerformed;
+            _help.Disable();
+            _confirm.Disable();
 
             _move.Disable();
             _look.Disable();
@@ -134,6 +154,8 @@ namespace Grimorio
             _cast.Dispose();
             _qualityCycle.Dispose();
             _timeOfDay.Dispose();
+            _help.Dispose();
+            _confirm.Dispose();
             foreach (InputAction slot in _slots)
             {
                 slot.Dispose();
@@ -146,5 +168,7 @@ namespace Grimorio
         private void HandleCastPerformed(InputAction.CallbackContext context) => OnCastPressed?.Invoke();
         private void HandleQualityCyclePerformed(InputAction.CallbackContext context) => OnQualityCyclePressed?.Invoke();
         private void HandleTimeOfDayPerformed(InputAction.CallbackContext context) => OnTimeOfDayPressed?.Invoke();
+        private void HandleHelpPerformed(InputAction.CallbackContext context) => OnHelpPressed?.Invoke();
+        private void HandleConfirmPerformed(InputAction.CallbackContext context) => OnConfirmPressed?.Invoke();
     }
 }

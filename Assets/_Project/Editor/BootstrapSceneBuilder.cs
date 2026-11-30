@@ -390,6 +390,8 @@ namespace Grimorio.EditorTools
             Crosshair crosshair = crosshairObject.AddComponent<Crosshair>();
             SetReference(crosshair, "_spellcaster", spellcaster);
             SetReference(crosshair, "_image", image);
+
+            ControlsScreenBuilder.Build(canvasObject.transform, spellcaster);
         }
 
         // Asigna un campo [SerializeField] private como lo haría el inspector

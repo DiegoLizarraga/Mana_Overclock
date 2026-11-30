@@ -18,7 +18,7 @@ Desde el 25/11/2026 el agente **controla el editor abierto con el Unity CLI** (p
 
 | Campo | Valor |
 |---|---|
-| Fase | M0 cerrado (16/11/2026). **M1 cerrado (25/11/2026)**. **M2 cerrado (27/11/2026)**: el usuario la juega y "se siente justa". **M3 cerrado (30/11/2026)**: Chispa y Susurro "se sienten bien". Siguiente: M4 |
+| Fase | M0 cerrado (16/11/2026). **M1 cerrado (25/11/2026)**. **M2 cerrado (27/11/2026)**: el usuario la juega y "se siente justa". **M3 cerrado (30/11/2026)**: Chispa y Susurro "se sienten bien". **M4 cerrado (30/11/2026)**: el bucle de estudio "se siente bien". Siguiente: M5 |
 | Unity instalado | Sí: 6000.6.8f1 (Unity 6.6) |
 | Paquetes | URP 17.6.0 · Input System 1.20.1 (Active Input Handling: nuevo) · Cinemachine 6.6.0 (API de Cinemachine 3, namespace `Unity.Cinemachine`) · Pipeline 1.0.1 (control del editor desde el Unity CLI) |
 | .NET disponible | 10.0.301 (solo valida sintaxis, no compila contra Unity) |
@@ -27,8 +27,9 @@ Desde el 25/11/2026 el agente **controla el editor abierto con el Unity CLI** (p
 | Scripts | `InputReader`, `PlayerConfig`, `PlayerMotor`, `ControlScheme`, `CameraConfig`, `ThirdPersonCamera`, `DebugOverlay`, `RainController`, `EnemyStats`, `PatrolRoute`, `EnemyBrain` · editor: `BootstrapSceneBuilder`, `CitySceneBuilder` (+ `CityFacades`, `CityProps`, `CityAtmosphere`, `TowerInterior`, `CityEnemies`), `FlatMaterials`, `BoxBatch`. Escenas: `Bootstrap` (pruebas) y `Ciudad` (El Recinto) |
 | Paquete añadido | AI Navigation 2.0.17 (`com.unity.ai.navigation`): NavMeshSurface para hornear el NavMesh de la ciudad (26/11/2026) |
 | Documento actual | **GDD v0.4 aprobado (25/11/2026)**: fusión con "Arcanista urbano". Ciudad de neón, autómatas de Vértice, magia contra máquina, protagonista adolescente con capucha gris, estilo low-poly |
-| Siguiente tarea | M4, iteración 6: el usuario juega el bucle de estudio completo; ajuste y cierre de M4 |
-| Orden de M4 (aprobado 30/11/2026) | 1) el androide ejecuta Arco ✅ · 2) barra de estudio ✅ (`StudyTracker`) · 3) UI de la barra ✅ · 4) grimorio y guardado ✅ (`Grimoire`, menú Grimorio → Borrar hechizos aprendidos) · 5) Arco básico del jugador (aturdir 4 s) ✅ · 6) ajuste y cierre |
+| Siguiente tarea | Arrancar M5 (Recinto jugable): antes de programar, acordar con el usuario el orden de iteraciones |
+| Pantalla de controles | Al empezar la partida (pausa el juego), H para volver a verla, Enter/Espacio/Esc para cerrarla (`ControlsScreen`, montada por `ControlsScreenBuilder`). Si cambian las teclas de `InputReader`, actualizar su lista |
+| Orden de M4 (aprobado 30/11/2026) | 1) el androide ejecuta Arco ✅ · 2) barra de estudio ✅ (`StudyTracker`) · 3) UI de la barra ✅ · 4) grimorio y guardado ✅ (`Grimoire`, menú Grimorio → Borrar hechizos aprendidos) · 5) Arco básico del jugador (aturdir 4 s) ✅ · 6) ajuste y cierre ✅ |
 | Opciones provisionales | F2 calidad Baja/Media/Alta (niveles de Unity con su asset de URP en `_Project/Settings/Quality`, creados por `GraphicsQualitySetup`) · F3 día/noche (`DayNightController`, valores en `Data/EnvironmentConfig`). Menú de opciones en M8 |
 | Orden de M3 (aprobado 27/11/2026) | 1) maná ✅ · 2) lanzar hechizos ✅ · 3) Susurro ✅ · 4) Chispa ✅ · 5) ajuste y cierre ✅ |
 | Orden de M2 (aprobado 26/11/2026) | 1) patrulla ✅ · 2) visibilidad del jugador ✅ · 3) visión con gizmos (10 Hz) ✅ · 4) detección y estados con persecución ✅ · 5) oído y `NoiseSystem` ✅ · 6) ajuste y cierre ✅ |
