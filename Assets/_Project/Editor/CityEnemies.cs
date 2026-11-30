@@ -141,6 +141,27 @@ namespace Grimorio.EditorTools
             SetReference(subject, "_spell", BootstrapSceneBuilder.GetOrCreateSpell(ARC_SPELL_PATH, "Arco", SpellEffect.Arc,
                 ARC_COST, ARC_RANGE, ARC_NOISE_RADIUS));
             SetReference(subject, "_performer", arc);
+            CreateStudyBar(android.transform, subject);
+        }
+
+        // M4 iteración 3: barra de estudio encima de la de detección. El StudyTracker del jugador
+        // se le asigna en CreatePerception, que se llama después de crear al jugador.
+        private static void CreateStudyBar(Transform android, StudySubject subject)
+        {
+            Material material = FlatMaterials.GetVertexColor("UI_DetectionBar");
+
+            GameObject barObject = new GameObject("StudyBar");
+            barObject.transform.SetParent(android, false);
+            barObject.transform.localPosition = new Vector3(0f, ANDROID_HEIGHT + 0.65f, 0f);
+
+            MeshRenderer background = Quad(barObject.transform, "Background", new Vector3(0.86f, 0.12f, 1f), material);
+            MeshRenderer fill = Quad(barObject.transform, "Fill", new Vector3(0.8f, 0.06f, 1f), material);
+            fill.transform.localPosition = new Vector3(0f, 0f, -0.01f);
+
+            StudyBar bar = barObject.AddComponent<StudyBar>();
+            SetReference(bar, "_subject", subject);
+            SetReference(bar, "_background", background);
+            SetReference(bar, "_fill", fill);
         }
 
         // Porra al frente de la mano derecha, con su luz en la punta (cuenta en tu visibilidad)
@@ -207,6 +228,10 @@ namespace Grimorio.EditorTools
             StudyTracker study = player.gameObject.AddComponent<StudyTracker>();
             SetReference(study, "_config", AssetDatabase.LoadAssetAtPath<PlayerConfig>(BootstrapSceneBuilder.CONFIG_PATH));
             SetReference(study, "_perception", manager);
+            foreach (StudyBar bar in Object.FindObjectsByType<StudyBar>())
+            {
+                SetReference(bar, "_tracker", study);
+            }
 
             DebugOverlay overlay = Object.FindAnyObjectByType<DebugOverlay>();
             if (overlay != null)

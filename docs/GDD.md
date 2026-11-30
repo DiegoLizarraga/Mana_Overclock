@@ -615,7 +615,7 @@ Los distintivos no dan poder. Dan **una razón para repetir la partida**, que es
 | Maná | Abajo izquierda | |
 | Hechizo activo + rueda | Abajo derecha | |
 | Arco de detección sobre autómatas y cámaras | Sobre el sensor | Solo cuando >0 |
-| Barra de estudio | Sobre el autómata observado | Solo durante la observación |
+| Barra de estudio | Sobre el autómata observado | Solo durante la observación. Morada, encima de la de detección; se queda 1.5 s más apagada al pausarse. Conserva su tamaño en pantalla a partir de 5 m *(M4, 30/11/2026)* |
 | Objetivo actual | Arriba izquierda, una línea | Sin minimapa |
 
 ### Opciones (provisionales hasta el menú de M8)
