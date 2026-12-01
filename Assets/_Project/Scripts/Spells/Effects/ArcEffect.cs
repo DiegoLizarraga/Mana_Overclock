@@ -8,10 +8,7 @@ namespace Grimorio
     // El resto de usos (cámaras, generadores, cadenas entre mojados) llega en M7.
     public static class ArcEffect
     {
-        private const int BOLT_SEGMENTS = 8;
-        private const float BOLT_JITTER = 0.25f;     // desvío máximo (m) de cada quiebro del rayo
-        private const float BOLT_WIDTH = 0.06f;
-        private const float BOLT_SECONDS = 0.15f;
+        private const float BOLT_SECONDS = 0.35f;
         private const float HIT_MARGIN = 0.2f;       // el rayo llega un poco más allá de la mira
         private static readonly int AIM_LAYERS = (1 << 0) | (1 << 2);   // Default e Ignore Raycast, como la mira
 
@@ -29,7 +26,12 @@ namespace Grimorio
                 }
             }
 
-            DrawBolt(origin, target, boltMaterial);
+            if (boltMaterial != null)
+            {
+                GameObject bolt = new GameObject("ArcBolt");
+                bolt.AddComponent<LineRenderer>();
+                bolt.AddComponent<ArcBoltFx>().Begin(origin, target, spell.LightColor, BOLT_SECONDS, boltMaterial);
+            }
 
             GameObject flash = new GameObject("ArcFlash");
             flash.transform.position = target;
@@ -41,28 +43,5 @@ namespace Grimorio
             NoiseSystem.Emit(target, spell.EffectNoiseRadius, spell.EffectNoiseIntensity, caster);
         }
 
-        // Línea quebrada entre las manos y el impacto, que desaparece enseguida
-        private static void DrawBolt(Vector3 origin, Vector3 target, Material material)
-        {
-            GameObject bolt = new GameObject("ArcBolt");
-            LineRenderer line = bolt.AddComponent<LineRenderer>();
-            line.sharedMaterial = material;
-            line.widthMultiplier = BOLT_WIDTH;
-            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            line.positionCount = BOLT_SEGMENTS + 1;
-
-            for (int i = 0; i <= BOLT_SEGMENTS; i++)
-            {
-                float t = i / (float)BOLT_SEGMENTS;
-                Vector3 point = Vector3.Lerp(origin, target, t);
-                if (i > 0 && i < BOLT_SEGMENTS)
-                {
-                    point += Random.insideUnitSphere * BOLT_JITTER;
-                }
-                line.SetPosition(i, point);
-            }
-
-            Object.Destroy(bolt, BOLT_SECONDS);
-        }
     }
 }

@@ -12,8 +12,8 @@ namespace Grimorio
         [SerializeField] private PlayerConfig _config;
         [Tooltip("Material brillante del proyectil de Chispa")]
         [SerializeField] private Material _sparkMaterial;
-        [Tooltip("Material brillante del rayo de Arco")]
-        [SerializeField] private Material _arcMaterial;
+        [Tooltip("Material sin luz con color por vértice para el rayo de Arco y las ondas de Susurro")]
+        [SerializeField] private Material _effectLineMaterial;
 
         public event Action<SpellData, Vector3> OnSpellCast;
 
@@ -35,7 +35,7 @@ namespace Grimorio
             switch (spell.Effect)
             {
                 case SpellEffect.Whisper:
-                    WhisperEffect.Execute(spell, target);
+                    WhisperEffect.Execute(spell, target, _effectLineMaterial);
                     break;
 
                 case SpellEffect.Spark:
@@ -43,7 +43,7 @@ namespace Grimorio
                     break;
 
                 case SpellEffect.Arc:
-                    ArcEffect.Execute(spell, origin, target, _arcMaterial, gameObject);
+                    ArcEffect.Execute(spell, origin, target, _effectLineMaterial, gameObject);
                     break;
             }
 

@@ -415,6 +415,12 @@ Seis en la versión 1. Cada uno con al menos tres usos distintos, y todos con al
 - Al despertar sigue en el estado en el que estaba (si te perseguía, te sigue persiguiendo).
 - Donde impacta hay un destello azul de 0.5 s y un ruido de 6 m.
 
+**Efectos visibles** (30/11/2026, el usuario no veía Susurro ni Arco al lanzarlos)
+
+- **Susurro:** tres ondas violetas que se expanden (1.6 m) donde suena. Son solo para el jugador; los autómatas reaccionan al ruido, no a las ondas.
+- **Arco:** rayo azul quebrado que chisporrotea 0.35 s desde las manos hasta el impacto, con su destello.
+- **Chispa:** sin cambios (proyectil con luz).
+
 **Reglas de Salto**
 
 - Nunca atraviesa geometría sólida: muros, suelos y techos. Sí atraviesa cristal, rejas y barreras láser.
